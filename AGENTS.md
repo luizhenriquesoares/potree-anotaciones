@@ -40,6 +40,8 @@ Documentadas en `public/js/viewer/potree-annotation-layer.js`:
 - `title` y `description` se insertan como HTML (riesgo de XSS).
 - `hasView()` lanza un error si falta `cameraPosition` o `cameraTarget`, así que siempre se le da una vista.
 - `dispose()` no quita la etiqueta del DOM; hay que llamar a `domElement.remove()`.
+- El árbol «Escena» de la barra lateral no quita las anotaciones borradas (`viewer/potree-sidebar-tree.js`) y muestra el título como HTML vía `toString()`.
+- La página comparte CSS con la barra lateral de Potree: los estilos propios van siempre bajo `.app-header`, `.manager-panel` o `dialog`.
 - `potree.css` define clases genéricas (`.annotation-item`, `.annotation`…): no reutilices esos nombres.
 
 ## Cómo trabajar

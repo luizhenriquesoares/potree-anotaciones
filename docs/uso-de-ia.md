@@ -26,6 +26,7 @@
 | Segunda captura | Las filas de la lista se veían semitransparentes | `potree.css` ya define `.annotation-item`; se renombró a `.annotation-row` y se anotó en `AGENTS.md` |
 | Revisión ronda 1 | Ambos revisores encontraron, por separado, el duplicado al reintentar tras un fallo de subida | ADR 0006 |
 | Revisión ronda 2 | Debatieron 8 puntos; acordaron 8 cambios y descartaron 6 por sobreingeniería | Ver `docs/revisiones/ronda2-debate.md` |
+| Prueba del candidato | La primera versión no cargaba la barra lateral del visor básico | El candidato lo detectó al compararla con `viewer.html`; se añadió con dos contornos (ADR 0007) |
 | Tests | Un test se llamaba «persiste entre reinicios» sin reiniciar nada (lo señalaron los revisores) | Test real que cierra y reabre el contenedor sobre el mismo directorio |
 
 ## Lo que no se delegó

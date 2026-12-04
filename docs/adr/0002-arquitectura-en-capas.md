@@ -22,7 +22,7 @@ El proyecto es pequeño, así que la estructura debe pagarse a sí misma.
 - **Panel que llama a Potree directamente:** acopla la interfaz al visor, justo lo que el enunciado pide evitar.
 - **Framework de cliente (React, Vue):** el enunciado prefiere JS vanilla; con módulos ES y un helper `h()` basta.
 - **Modelo de dominio rico, un caso de uso por clase, interfaces formales:** sobreingeniería para un CRUD (consenso de la revisión, `docs/revisiones/`).
-- **Usar la barra lateral de Potree (`viewer.loadGUI`):** su árbol de escena no reacciona al borrado de anotaciones y mezclaría dos interfaces.
+- **Gestionar las anotaciones dentro de la barra lateral de Potree:** su árbol de escena no está pensado para altas, edición ni adjuntos, y ataría la interfaz al visor. La barra lateral se conserva como herramientas del visor (ver ADR 0007).
 
 ## Consecuencias
 - La interfaz podría montarse sobre otro visor implementando el mismo `viewerPort`.

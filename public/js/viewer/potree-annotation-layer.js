@@ -11,15 +11,19 @@ const DESCRIPTION_PREVIEW_LENGTH = 280;
  *    siempre se le da una vista (la guardada o una calculada).
  *  - dispose() no quita la etiqueta del DOM (usa parentElement sobre un objeto jQuery),
  *    por eso se elimina aquí explícitamente con domElement.remove().
+ *  - La barra lateral muestra el título en un árbol jsTree que interpreta HTML y usa
+ *    toString() del título: el nodo de texto devuelve su contenido ya escapado.
  */
 export class PotreeAnnotationLayer {
   #viewer;
   #annotations = new Map();
   #highlightedId = null;
   #clickListeners = new Set();
+  #sidebarTree;
 
-  constructor(viewer) {
+  constructor(viewer, sidebarTree) {
     this.#viewer = viewer;
+    this.#sidebarTree = sidebarTree;
   }
 
   onAnnotationClick(listener) {
@@ -46,6 +50,7 @@ export class PotreeAnnotationLayer {
     if (!potreeAnnotation) return;
     this.#viewer.scene.annotations.remove(potreeAnnotation);
     potreeAnnotation.domElement.remove();
+    this.#sidebarTree.forget(potreeAnnotation);
     this.#annotations.delete(id);
     if (this.#highlightedId === id) this.#highlightedId = null;
   }
@@ -113,7 +118,14 @@ export class PotreeAnnotationLayer {
 function textElement(tag, text) {
   const element = document.createElement(tag);
   element.textContent = text;
+  element.toString = () => escapeHtml(text); // lo usa el árbol de la barra lateral
   return element;
+}
+
+function escapeHtml(text) {
+  const escaper = document.createElement('span');
+  escaper.textContent = text;
+  return escaper.innerHTML;
 }
 
 function truncate(text) {

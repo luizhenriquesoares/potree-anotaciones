@@ -1,4 +1,4 @@
-/** Carga una escena (una nube de puntos) en el visor y encuadra la cámara. */
+/** Carga la nube de puntos de una escena en el visor y encuadra la cámara. */
 export class PotreeSceneLoader {
   #viewer;
 
@@ -8,9 +8,7 @@ export class PotreeSceneLoader {
 
   async load({ id, pointCloudUrl }) {
     const { Potree } = window;
-    const scene = new Potree.Scene();
-    this.#viewer.setScene(scene);
-
+    const { scene } = this.#viewer;
     const { pointcloud } = await Potree.loadPointCloud(pointCloudUrl, id);
     pointcloud.material.size = 1;
     pointcloud.material.pointSizeType = Potree.PointSizeType.ADAPTIVE;

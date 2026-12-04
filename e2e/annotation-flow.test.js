@@ -54,9 +54,13 @@ describe('flujo completo en el navegador', () => {
   };
 
   const clickCloudCenter = async () => {
-    const box = await page.locator('#potree_render_area canvas').first().boundingBox();
+    const box = await page.evaluate(() => { const r = window.__annotationApp.viewer.renderer.domElement.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   };
+
+  /** Títulos de las anotaciones en el árbol «Escena» de la barra lateral de Potree. */
+  const sidebarTreeTitles = () => page.evaluate(() => window.$('#jstree_scene').jstree().get_json('annotations')
+    .children.map(({ id }) => document.getElementById(`${id}_anchor`).textContent));
 
   const label3d = (text) => page.locator('.annotation .annotation-label', { hasText: text });
 
@@ -78,6 +82,11 @@ describe('flujo completo en el navegador', () => {
       assert.deepEqual(await page.locator('.item-name').allTextContents(), ['Cabeza <b>del</b> león']);
       assert.equal(await label3d('Cabeza').textContent(), 'Cabeza <b>del</b> león', 'el título se muestra como texto, no como HTML');
       assert.equal(await page.locator('.annotation-label b').count(), 0);
+      assert.deepEqual(await sidebarTreeTitles(), ['Cabeza <b>del</b> león'], 'también en la barra lateral de Potree');
+    });
+
+    await t.test('convive con la barra lateral del visor básico de Potree', async () => {
+      assert.ok(await page.locator('#potree_sidebar_container #menu_tools').isVisible());
     });
 
     await t.test('persiste tras recargar y muestra la imagen adjunta', async () => {
@@ -97,6 +106,7 @@ describe('flujo completo en el navegador', () => {
       await page.getByRole('button', { name: 'Guardar cambios' }).click();
       await page.waitForSelector('.item-name:text("Cabeza editada")');
       assert.equal(await label3d('Cabeza editada').count(), 1);
+      assert.deepEqual(await sidebarTreeTitles(), ['Cabeza editada']);
     });
 
     await t.test('elimina la anotación de la lista y de la escena', async () => {
@@ -104,6 +114,7 @@ describe('flujo completo en el navegador', () => {
       await page.click('[data-testid=confirm-accept]');
       await page.waitForSelector('.annotation-list .empty');
       assert.equal(await label3d('Cabeza').count(), 0);
+      assert.deepEqual(await sidebarTreeTitles(), [], 'el árbol de Potree no conserva la anotación borrada');
     });
   });
 });

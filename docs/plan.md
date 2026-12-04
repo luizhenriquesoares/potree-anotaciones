@@ -11,7 +11,8 @@ Plan seguido con el agente, con el resultado de cada fase. Cada fase terminaba c
 | 4 | Store y panel de gestión (listado, formulario, adjuntos, visor de imágenes) | e2e: crear, recargar, editar, borrar | Hecho |
 | 5 | Revisión con dos agentes revisores en dos rondas | Actas en `docs/revisiones/` | Hecho |
 | 6 | Aplicar los 8 acuerdos de la revisión | 27 tests + e2e | Hecho |
-| 7 | Documentación: AGENTS.md, spec, ADR, README, registro de uso de IA | Lectura del candidato | Hecho |
+| 7 | Barra lateral del visor básico junto al gestor (ADR 0007) | e2e comprueba el árbol de Potree | Hecho |
+| 8 | Documentación: AGENTS.md, spec, ADR, README, registro de uso de IA | Lectura del candidato | Hecho |
 
 ## Próximos pasos si el proyecto siguiera
 

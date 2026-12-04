@@ -10,6 +10,7 @@ import { PotreeAnnotationLayer } from './viewer/potree-annotation-layer.js';
 import { PotreeCamera } from './viewer/potree-camera.js';
 import { PotreePointPicker } from './viewer/potree-point-picker.js';
 import { PotreeSceneLoader } from './viewer/potree-scene-loader.js';
+import { PotreeSidebarTree } from './viewer/potree-sidebar-tree.js';
 import { createPotreeViewer } from './viewer/potree-viewer-factory.js';
 
 /** Punto de composición del cliente: crea las piezas y las conecta. */
@@ -18,9 +19,9 @@ async function main() {
   const store = new AnnotationStore(api);
   const toast = new Toast(document.getElementById('toasts'));
 
-  const viewer = createPotreeViewer(document.getElementById('potree_render_area'));
+  const viewer = await createPotreeViewer(document.getElementById('potree_render_area'));
   const sceneLoader = new PotreeSceneLoader(viewer);
-  const layer = new PotreeAnnotationLayer(viewer);
+  const layer = new PotreeAnnotationLayer(viewer, new PotreeSidebarTree(viewer));
   const picker = new PotreePointPicker(viewer);
   const camera = new PotreeCamera(viewer);
   bindStoreToAnnotationLayer(store, layer);
@@ -43,23 +44,19 @@ async function main() {
     confirm: new ConfirmDialog(document.body),
   });
 
-  let latestSceneRequest = 0;
-  const openScene = async (scene) => {
-    const request = ++latestSceneRequest;
-    try {
-      await sceneLoader.load(scene);
-      if (request !== latestSceneRequest) return; // el usuario ya eligió otra escena
-      await store.loadScene(scene.id);
-      history.replaceState(null, '', `?scene=${encodeURIComponent(scene.id)}`);
-    } catch (error) {
-      toast.error(`No se pudo abrir la escena: ${error.message}`);
-    }
-  };
-
+  // Una escena por carga de página: la barra lateral de Potree solo sigue las
+  // anotaciones de la escena inicial, así que cambiar de escena recarga la página.
   const requested = new URLSearchParams(location.search).get('scene');
-  const initialScene = scenes.find(({ id }) => id === requested) ?? scenes[0];
-  renderScenePicker(document.getElementById('scene-picker'), scenes, initialScene, openScene);
-  await openScene(initialScene);
+  const scene = scenes.find(({ id }) => id === requested) ?? scenes[0];
+  renderScenePicker(document.getElementById('scene-picker'), scenes, scene, (next) => {
+    location.search = `?scene=${encodeURIComponent(next.id)}`;
+  });
+  try {
+    await sceneLoader.load(scene);
+    await store.loadScene(scene.id);
+  } catch (error) {
+    toast.error(`No se pudo abrir la escena: ${error.message}`);
+  }
   window.__annotationApp = { viewer, store }; // solo para depuración y tests e2e
 }
 

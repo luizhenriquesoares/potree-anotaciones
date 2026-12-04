@@ -8,7 +8,7 @@ Un gestor de anotaciones que amplía `Potree.Annotation` sin modificar Potree. E
 
 | ID | Requisito | Dónde se cumple |
 |---|---|---|
-| R1 | Potree como dependencia y solo su API pública | `scripts/setup-potree.mjs`, `public/js/viewer/` |
+| R1 | Potree como dependencia y solo su API pública, partiendo del visor básico | `scripts/setup-potree.mjs`, `public/js/viewer/`, ADR 0007 |
 | R2 | Crear anotaciones de forma interactiva sobre la nube | `viewer/potree-point-picker.js` |
 | R3 | Interfaz de gestión desacoplada del visor | `public/js/ui/` (no importa Potree), `core/annotation-store.js` |
 | R4 | Listado con alta, edición y baja | `ui/annotation-list-view.js`, `ui/annotation-form-view.js` |

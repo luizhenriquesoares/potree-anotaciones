@@ -33,6 +33,7 @@ npm run test:e2e                 # escenario completo en un navegador real
 3. Clic en una anotación de la lista o en su etiqueta 3D para seleccionarla e ir a su vista.
 4. **Editar** permite reubicarla, guardar la vista actual de la cámara y añadir o quitar adjuntos. Las imágenes se abren a pantalla completa.
 5. El selector **Escena** cambia de nube; cada escena tiene sus anotaciones.
+6. A la izquierda está la barra lateral del visor básico de Potree (medición, recorte, navegación…); se pliega con el botón ☰.
 
 ![Edición con adjuntos](docs/img/edicion.png)
 
@@ -83,11 +84,12 @@ scripts/setup-potree.mjs   descarga y verifica Potree
 | Potree se descarga de la release oficial con hash fijo | No hay paquete npm oficial; así es imposible modificarlo sin que se note | [0001](docs/adr/0001-potree-como-dependencia.md) |
 | Capas con puertos y adaptadores en cliente y servidor | Desacoplar la interfaz del visor y aislar Potree, SQLite y Express | [0002](docs/adr/0002-arquitectura-en-capas.md) |
 | SQLite nativo + ficheros en disco | Persistencia real sin instalar servicios | [0003](docs/adr/0003-persistencia-sqlite-y-disco.md) |
+| Punto de partida: el visor básico de Potree, con su barra lateral | Es lo que sugiere el enunciado; el gestor convive con las herramientas de Potree | [0007](docs/adr/0007-visor-basico-con-barra-lateral.md) |
 | Texto sin HTML y adjuntos tipados por sus bytes | Potree inserta título y descripción como HTML (XSS) | [0004](docs/adr/0004-seguridad-de-contenido.md) |
 | Bloqueo optimista con `version` | Dos pestañas no se pisan sin aviso | [0005](docs/adr/0005-bloqueo-optimista.md) |
 | Fallos a medias sin duplicados | Alta y subida son dos peticiones | [0006](docs/adr/0006-operaciones-de-varias-peticiones.md) |
 
-Peculiaridades de Potree 1.8.2 encontradas y resueltas desde fuera: `title`/`description` como HTML, `hasView()` falla sin cámara, `dispose()` no quita la etiqueta del DOM y `potree.css` define clases genéricas (`.annotation-item`).
+Peculiaridades de Potree 1.8.2 encontradas y resueltas desde fuera: `title`/`description` como HTML, `hasView()` falla sin cámara, `dispose()` no quita la etiqueta del DOM, el árbol de la barra lateral no quita las anotaciones borradas y `potree.css` define clases genéricas (`.annotation-item`).
 
 ## Metodología con agentes de IA
 
