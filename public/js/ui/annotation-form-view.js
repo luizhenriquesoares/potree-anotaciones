@@ -23,13 +23,13 @@ export class AnnotationFormView {
    * @param {object} options
    * @param {'create'|'edit'} options.mode
    * @param {{name?, description?, position, camera?, attachments?}} options.initial
-   * @param {{nameMaxLength: number, descriptionMaxLength: number}} options.limits  leídos de /api/config
+   * @param {{nameMaxLength, descriptionMaxLength, maxFileSizeBytes, maxFilesPerRequest}} options.limits  leídos de /api/config
    * @param {{onSubmit, onCancel, onRelocate, onCaptureView}} options.callbacks
    */
   constructor({ mode, initial, limits, lightbox, callbacks }) {
     this.#callbacks = callbacks;
     this.#state = { position: initial.position, camera: initial.camera ?? null };
-    this.#attachments = new AttachmentsEditor({ attachments: initial.attachments ?? [], lightbox });
+    this.#attachments = new AttachmentsEditor({ attachments: initial.attachments ?? [], limits, lightbox });
 
     this.#nameInput = h('input', {
       id: 'annotation-name', name: 'name', required: true, maxLength: limits.nameMaxLength,
@@ -110,7 +110,9 @@ export class AnnotationFormView {
     this.#errorBox.hidden = false;
   }
 
+  /** Mientras se guarda, todo el formulario queda inerte: ni cancelar ni reubicar a medias. */
   setBusy(isBusy) {
+    this.#element.inert = isBusy;
     this.#submitButton.disabled = isBusy;
     this.#submitButton.classList.toggle('is-busy', isBusy);
   }

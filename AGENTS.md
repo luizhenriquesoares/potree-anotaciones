@@ -48,6 +48,6 @@ Documentadas en `public/js/viewer/potree-annotation-layer.js`:
 
 1. Lee la spec y los ADR relacionados. Si una decisión nueva es relevante, añade un ADR (`docs/adr/NNNN-titulo.md`, plantilla en `docs/adr/0000-plantilla.md`).
 2. Cambios pequeños y verificables; tests primero en la capa de dominio y servicios.
-3. Para revisar diseño usa los agentes `.claude/agents/robert-martin.md` y `.claude/agents/martin-fowler.md`
+3. Para revisar diseño usa los agentes `.claude/agents/robert-martin.md` y `.claude/agents/martin-fowler.md`; para una revisión general que reproduzca fallos, `.claude/agents/linus-torvalds.md`
    (ver `docs/revisiones/` como ejemplo de debate en dos rondas).
 4. Registra en `docs/uso-de-ia.md` cualquier decisión en la que el criterio humano corrigió al agente.

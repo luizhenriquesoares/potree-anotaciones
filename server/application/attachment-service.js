@@ -1,4 +1,4 @@
-import { NotFoundError } from '../domain/errors.js';
+import { NotFoundError, ValidationError } from '../domain/errors.js';
 import { SIGNATURE_BYTES, detectFileType } from '../domain/file-type.js';
 
 const GENERIC_MIME_TYPE = 'application/octet-stream';
@@ -10,8 +10,10 @@ export class AttachmentService {
   #storage;
   #clock;
   #newId;
+  #logger;
 
-  constructor({ annotationRepository, attachmentRepository, fileStorage, clock, idGenerator }) {
+  constructor({ annotationRepository, attachmentRepository, fileStorage, clock, idGenerator, logger }) {
+    this.#logger = logger;
     this.#annotations = annotationRepository;
     this.#attachments = attachmentRepository;
     this.#storage = fileStorage;
@@ -28,6 +30,7 @@ export class AttachmentService {
       await Promise.all(uploads.map(({ tempPath }) => this.#storage.discardTempFile(tempPath)));
       throw new NotFoundError('La anotación no existe.');
     }
+    if (uploads.length === 0) throw new ValidationError('No se ha enviado ningún fichero.', { files: 'Obligatorio.' });
     const created = [];
     try {
       for (const upload of uploads) {
@@ -52,10 +55,15 @@ export class AttachmentService {
     return { attachment, stream: this.#storage.openReadStream(attachment.storageKey) };
   }
 
+  /** Igual que al borrar una anotación: si el fichero no se puede borrar, se registra el huérfano y no se propaga. */
   async delete(id) {
     const attachment = this.get(id);
     this.#attachments.delete(id);
-    await this.#storage.remove(attachment.storageKey);
+    try {
+      await this.#storage.remove(attachment.storageKey);
+    } catch (error) {
+      this.#logger.warn(`Fichero huérfano tras borrar el adjunto ${id}: ${error.message}`);
+    }
   }
 
   async #add(annotationId, { tempPath, originalName, sizeBytes }) {

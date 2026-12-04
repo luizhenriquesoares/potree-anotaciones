@@ -12,16 +12,20 @@ export function createAttachmentsRouter({ attachmentService }) {
   router.get('/:id/content', (req, res, next) => {
     const { attachment, stream } = attachmentService.openContent(req.params.id);
     const disposition = attachment.kind === 'image' ? 'inline' : 'attachment';
-    res.set({
-      'Content-Type': attachment.mimeType,
-      'Content-Length': String(attachment.sizeBytes),
-      'Content-Disposition': `${disposition}; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
-      'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; sandbox",
-      'Cache-Control': 'private, max-age=31536000, immutable',
+    // Las cabeceras se envían cuando el fichero se ha abierto: si falta en disco,
+    // el error llega limpio al manejador y no se cachea una respuesta de error.
+    stream.once('open', () => {
+      res.set({
+        'Content-Type': attachment.mimeType,
+        'Content-Length': String(attachment.sizeBytes),
+        'Content-Disposition': `${disposition}; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; sandbox",
+        'Cache-Control': 'private, max-age=31536000, immutable',
+      });
+      stream.pipe(res);
     });
-    stream.on('error', next);
-    stream.pipe(res);
+    stream.once('error', next);
   });
 
   router.delete('/:id', async (req, res) => {

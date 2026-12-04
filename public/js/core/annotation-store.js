@@ -74,13 +74,14 @@ export class AnnotationStore extends EventTarget {
    * Son varias peticiones: si una falla, el store se vuelve a leer del servidor
    * antes de propagar el error, para que la interfaz no trabaje con datos viejos
    * (p. ej. reintentar el borrado de un adjunto que ya no existe).
+   * `expectedVersion` es la versión que el usuario tenía delante al editar.
    * Lanza ApiError con isConflict si otro cliente editó la anotación antes.
    */
-  async update(id, changes, { filesToAdd = [], attachmentIdsToRemove = [] } = {}) {
-    const current = this.#requireAnnotation(id);
+  async update(id, changes, { expectedVersion, filesToAdd = [], attachmentIdsToRemove = [] } = {}) {
+    const version = expectedVersion ?? this.#requireAnnotation(id).version;
     try {
       if (Object.keys(changes).length > 0) {
-        this.#put(await this.#api.update(id, current.version, changes), 'updated');
+        this.#put(await this.#api.update(id, version, changes), 'updated');
       }
       await Promise.all(attachmentIdsToRemove.map((attachmentId) => this.#api.removeAttachment(attachmentId)));
       if (filesToAdd.length > 0 || attachmentIdsToRemove.length > 0) {

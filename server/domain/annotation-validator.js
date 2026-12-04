@@ -2,6 +2,7 @@ import { ValidationError } from './errors.js';
 
 export const NAME_MAX_LENGTH = 120;
 export const DESCRIPTION_MAX_LENGTH = 5000;
+const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 const SCENE_ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
 
 /**
@@ -53,7 +54,9 @@ function readSceneId(value, errors) {
 
 function readName(value, errors) {
   const name = typeof value === 'string' ? value.trim() : '';
-  if (name.length === 0) {
+  if (CONTROL_CHARACTERS.test(name)) {
+    errors.name = 'El nombre no puede contener caracteres de control.';
+  } else if (name.length === 0) {
     errors.name = 'El nombre es obligatorio.';
   } else if (name.length > NAME_MAX_LENGTH) {
     errors.name = `El nombre admite como máximo ${NAME_MAX_LENGTH} caracteres.`;

@@ -72,6 +72,7 @@ describe('flujo completo en el navegador', () => {
       await page.getByRole('button', { name: 'Nueva anotación' }).click();
       await clickCloudCenter();
       await page.waitForSelector('#annotation-name');
+      assert.equal(await page.locator('.annotation-draft').count(), 1, 'el punto elegido se marca mientras se rellena el formulario');
 
       await page.fill('#annotation-name', 'Cabeza <b>del</b> león');
       await page.fill('#annotation-description', 'Detalle de la melena');

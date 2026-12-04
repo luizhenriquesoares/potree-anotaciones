@@ -57,6 +57,7 @@ export class AnnotationService {
     const { version, patch } = validateAnnotationPatch(input);
     const current = this.#annotations.findById(id);
     if (!current) throw new NotFoundError('La anotación no existe.');
+    if (Object.keys(patch).length === 0) return this.get(id); // sin cambios no hay nueva versión
     const updated = { ...current, ...patch, updatedAt: this.#clock() };
     const saved = this.#annotations.updateIfVersionMatches(updated, version);
     if (!saved) {

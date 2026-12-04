@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { rm } from 'node:fs/promises';
 import { AnnotationService } from './application/annotation-service.js';
 import { AttachmentService } from './application/attachment-service.js';
 import { openDatabase } from './infrastructure/database.js';
@@ -11,6 +12,8 @@ export async function createContainer(config, { logger = console } = {}) {
   const db = openDatabase(config.databaseFile);
   const fileStorage = new LocalFileStorage(config.filesDir);
   await fileStorage.init();
+  // Restos de subidas interrumpidas por una caída: nada en la carpeta temporal sobrevive a un arranque.
+  await rm(config.uploads.tempDir, { recursive: true, force: true });
 
   const dependencies = {
     annotationRepository: new SqliteAnnotationRepository(db),

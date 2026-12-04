@@ -84,6 +84,16 @@ describe('servicios de aplicación', () => {
     assert.equal(annotations.get(id).attachments.length, 1, 'el primer adjunto sí se guardó');
   });
 
+  it('borra el adjunto aunque falle el borrado de su fichero, y lo registra', async () => {
+    const { id } = newAnnotation();
+    const [attachment] = await attachments.addAll(id, [tempFile('a.png', PNG_1x1)]);
+    storage.remove = async () => { throw new Error('permiso denegado'); };
+
+    await attachments.delete(attachment.id);
+    assert.equal(annotations.get(id).attachments.length, 0);
+    assert.equal(warnings.length, 1);
+  });
+
   it('borra la anotación aunque falle el borrado de un fichero, y lo registra', async () => {
     const { id } = newAnnotation();
     await attachments.addAll(id, [tempFile('a.png', PNG_1x1)]);

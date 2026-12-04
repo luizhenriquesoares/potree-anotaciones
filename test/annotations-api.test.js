@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { PNG_1x1, createTempDataDir, startTestServer } from './helpers.js';
 
@@ -171,5 +172,57 @@ describe('persistencia entre sesiones', () => {
     } finally {
       rmSync(dataDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('errores de la API', () => {
+  let api;
+  before(async () => { api = await startTestServer(); });
+  after(async () => { await api.stop(); });
+
+  const post = (path, body, headers = { 'Content-Type': 'application/json' }) =>
+    fetch(`${api.baseUrl}${path}`, { method: 'POST', headers, body });
+  const create = async (overrides = {}) => (await post('/api/annotations', JSON.stringify({ ...validAnnotation, ...overrides }))).json();
+
+  it('responde 413 a un JSON demasiado grande y 400 a uno mal formado', async () => {
+    const huge = JSON.stringify({ ...validAnnotation, description: 'x'.repeat(200_000) });
+    assert.equal((await post('/api/annotations', huge)).status, 413);
+    assert.equal((await post('/api/annotations', '{mal')).status, 400);
+  });
+
+  it('responde 400 a una URL mal codificada', async () => {
+    assert.equal((await fetch(`${api.baseUrl}/api/annotations/%E0%A4%A`)).status, 400);
+  });
+
+  it('rechaza nombres con caracteres de control', async () => {
+    const response = await post('/api/annotations', JSON.stringify({ ...validAnnotation, name: '\u0000abc' }));
+    assert.equal(response.status, 400);
+  });
+
+  it('rechaza una subida sin ficheros', async () => {
+    const { id } = await create();
+    const response = await fetch(`${api.baseUrl}/api/annotations/${id}/attachments`, { method: 'POST', body: new FormData() });
+    assert.equal(response.status, 400);
+  });
+
+  it('no crea una versión nueva si la edición no cambia nada', async () => {
+    const { id } = await create();
+    const response = await fetch(`${api.baseUrl}/api/annotations/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: 1 }),
+    });
+    assert.equal((await response.json()).version, 1);
+  });
+
+  it('devuelve un error sin cabeceras de caché si el fichero de un adjunto falta en disco', async () => {
+    const { id } = await create();
+    const form = new FormData();
+    form.append('files', new Blob(['hola']), 'a.txt');
+    const [attachment] = await (await fetch(`${api.baseUrl}/api/annotations/${id}/attachments`, { method: 'POST', body: form })).json();
+    rmSync(join(api.dataDir, 'files'), { recursive: true, force: true });
+
+    const response = await fetch(`${api.baseUrl}${attachment.url}`);
+    assert.equal(response.status, 500);
+    assert.equal(response.headers.get('cache-control'), null);
+    assert.match(response.headers.get('content-type'), /json/);
   });
 });

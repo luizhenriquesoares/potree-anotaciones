@@ -20,6 +20,7 @@ class FakeApi {
   }
   async update(id, version, changes) {
     this.calls.push('update');
+    if (version !== this.annotations.get(id).version) throw Object.assign(new Error('409'), { isConflict: true });
     const annotation = { ...this.annotations.get(id), ...changes, version: version + 1 };
     this.annotations.set(id, annotation);
     return structuredClone(annotation);
@@ -77,6 +78,15 @@ describe('AnnotationStore', () => {
 
     await assert.rejects(store.update(created.id, {}, { attachmentIdsToRemove: [attachment.id], filesToAdd: [{ name: 'nuevo.txt' }] }));
     assert.equal(store.find(created.id).attachments.length, 0, 'el store refleja el borrado ya hecho');
+  });
+
+  it('usa la versión que el usuario tenía delante, no la del store al guardar', async () => {
+    const created = await store.create(fields);
+    api.annotations.get(created.id).version = 2; // otra sesión editó
+    await store.refresh(created.id);            // y el store ya lo sabe
+
+    const error = await store.update(created.id, { name: 'Tarde' }, { expectedVersion: created.version }).catch((e) => e);
+    assert.equal(error.isConflict, true);
   });
 
   it('envía la versión que tenía al editar', async () => {

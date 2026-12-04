@@ -15,8 +15,11 @@ export class AttachmentsEditor {
   #previewUrls = new Map();
   #lightbox;
   #element;
+  #limits;
+  #rejectionMessage = '';
 
-  constructor({ attachments = [], lightbox }) {
+  constructor({ attachments = [], limits, lightbox }) {
+    this.#limits = limits;
     this.#existing = attachments;
     this.#lightbox = lightbox;
     this.#element = h('div', { class: 'attachments-editor' });
@@ -39,8 +42,20 @@ export class AttachmentsEditor {
     this.#previewUrls.forEach((url) => URL.revokeObjectURL(url));
   }
 
+  /** Aplica en el cliente los mismos límites que el servidor, para no subir megas y recibir un 413. */
   #addFiles(fileList) {
-    this.#toAdd.push(...fileList);
+    const { maxFileSizeBytes, maxFilesPerRequest } = this.#limits;
+    const rejected = [];
+    for (const file of fileList) {
+      if (file.size > maxFileSizeBytes) {
+        rejected.push(`«${file.name}» supera ${formatBytes(maxFileSizeBytes)}`);
+      } else if (this.#toAdd.length >= maxFilesPerRequest) {
+        rejected.push(`«${file.name}»: máximo ${maxFilesPerRequest} ficheros nuevos por guardado`);
+      } else {
+        this.#toAdd.push(file);
+      }
+    }
+    this.#rejectionMessage = rejected.join('. ');
     this.#render();
   }
 
@@ -75,8 +90,9 @@ export class AttachmentsEditor {
         fileInput,
         icon('upload', 20),
         h('span', {}, 'Arrastra aquí o ', h('u', {}, 'elige ficheros')),
-        h('small', {}, 'Imágenes PNG, JPEG, GIF o WebP y cualquier otro fichero'),
+        h('small', {}, `Imágenes y ficheros de hasta ${formatBytes(this.#limits.maxFileSizeBytes)}`),
       ),
+      this.#rejectionMessage && h('p', { class: 'form-error', role: 'alert' }, this.#rejectionMessage),
     );
   }
 

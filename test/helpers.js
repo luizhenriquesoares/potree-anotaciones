@@ -27,6 +27,7 @@ export async function startTestServer({ dataDir: existingDataDir } = {}) {
 
   return {
     baseUrl,
+    dataDir,
     async stop() {
       await new Promise((resolve) => server.close(resolve));
       container.close();

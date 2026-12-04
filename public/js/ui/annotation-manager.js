@@ -55,7 +55,6 @@ export class AnnotationManager {
     this.#closeForm();
     const position = await this.#pickPosition();
     if (!position) return this.#showList();
-    this.#viewerPort.showDraft(position);
     this.#openForm({
       mode: 'create',
       initial: { position, camera: this.#viewerPort.getCurrentView() },
@@ -63,6 +62,7 @@ export class AnnotationManager {
       onPartialFailure: (error) => this.#continueEditing(error.annotationId, error.message),
       successMessage: 'Anotación creada.',
     });
+    this.#viewerPort.showDraft(position); // después de abrir: abrir un formulario limpia el borrador anterior
   }
 
   #openEdit(id) {
@@ -73,7 +73,11 @@ export class AnnotationManager {
       mode: 'edit',
       initial: annotation,
       onSubmit: ({ fields, filesToAdd, attachmentIdsToRemove }) =>
-        this.#store.update(id, changedFields(annotation, fields), { filesToAdd, attachmentIdsToRemove }),
+        // La versión es la que se mostró al abrir el formulario, no la que tenga el store al guardar:
+        // si otra sesión editó entretanto, el servidor debe responder 409.
+        this.#store.update(id, changedFields(annotation, fields), {
+          expectedVersion: annotation.version, filesToAdd, attachmentIdsToRemove,
+        }),
       onConflict: () => this.#continueEditing(id, 'Otra sesión modificó esta anotación. Se han cargado sus datos actuales; revisa y vuelve a guardar.'),
       onPartialFailure: (error) => this.#continueEditing(id, error.message),
       successMessage: 'Cambios guardados.',
@@ -101,9 +105,11 @@ export class AnnotationManager {
           try {
             const saved = await onSubmit(values);
             this.#toast.success(successMessage);
+            if (this.#form !== form) return; // el usuario ya está en otra vista
             this.#showList();
             this.#store.select(saved.id);
           } catch (error) {
+            if (this.#form !== form) return this.#toast.error(error.message);
             form.setBusy(false);
             this.#handleSaveError(error, { form, mode, onConflict, onPartialFailure });
           }
@@ -125,7 +131,7 @@ export class AnnotationManager {
 
   /**
    * Tras un conflicto o un fallo a medias, reabre la edición con los datos que hay
-   * en el servidor. Así un reintento nunca duplica ni repite operaciones ya hechas.
+   * en el servidor, para que el reintento parta del estado real y no repita lo ya hecho.
    */
   async #continueEditing(id, message) {
     await this.#store.refresh(id).catch(() => {});
@@ -152,8 +158,11 @@ export class AnnotationManager {
     const previousView = [...this.#root.children];
     this.#root.replaceChildren(this.#pickingView);
     const position = await this.#viewerPort.pickPoint({ signal: this.#pickingAbort.signal });
-    this.#root.replaceChildren(...previousView);
     this.#pickingAbort = null;
+    // Si entretanto se mostró otra vista (p. ej. se cerró el formulario), no se restaura la anterior.
+    const stillPicking = this.#root.firstElementChild === this.#pickingView;
+    if (!stillPicking) return null;
+    this.#root.replaceChildren(...previousView);
     return position;
   }
 

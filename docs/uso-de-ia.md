@@ -3,7 +3,7 @@
 ## Herramientas
 
 - **Claude Code** (modelo Claude Opus) como agente principal: lectura del código de Potree, implementación, tests y documentación.
-- **Dos subagentes revisores** definidos en `.claude/agents/` (`robert-martin` y `martin-fowler`), inspirados en los criterios publicados de esos autores. No son esas personas: son perfiles de revisión con criterios explícitos.
+- **Tres subagentes revisores** definidos en `.claude/agents/`: `robert-martin` y `martin-fowler` (diseño) y `linus-torvalds` (revisión general, directa y con reproducción de fallos), inspirados en los criterios publicados de esos autores. No son esas personas: son perfiles de revisión con criterios explícitos.
 - **Una skill de Clean Architecture** creada al inicio para que el agente aplicara siempre la misma regla de dependencia y el mismo checklist de revisión.
 - **Playwright + Chromium sin cabeza** para que el agente viera la aplicación (capturas) y la probara de verdad, no solo los tests unitarios.
 
@@ -28,6 +28,7 @@
 | Revisión ronda 2 | Debatieron 8 puntos; acordaron 8 cambios y descartaron 6 por sobreingeniería | Ver `docs/revisiones/ronda2-debate.md` |
 | Prueba del candidato | La primera versión no cargaba la barra lateral del visor básico | El candidato lo detectó al compararla con `viewer.html`; se añadió con dos contornos (ADR 0007) |
 | Revisión de interfaz | El candidato pidió rediseñar el panel con criterio de UI/UX | Estado vacío guiado, tarjetas con miniatura y detalle desplegable, paso «elige el punto», formulario por secciones con acciones fijas |
+| Revisión ronda 3 | El agente `linus-torvalds` reprodujo 7 fallos reales (carreras en el formulario, bloqueo optimista saltable, 4xx convertidos en 500) | Todos corregidos con tests; ver `docs/revisiones/ronda3-linus-torvalds.md` |
 | Tests | Un test se llamaba «persiste entre reinicios» sin reiniciar nada (lo señalaron los revisores) | Test real que cierra y reabre el contenedor sobre el mismo directorio |
 
 ## Lo que no se delegó

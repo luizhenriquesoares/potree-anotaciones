@@ -53,7 +53,7 @@ function migrate(db) {
   }
 }
 
-export function runInTransaction(db, work) {
+function runInTransaction(db, work) {
   db.exec('BEGIN');
   try {
     const result = work();

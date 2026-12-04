@@ -7,16 +7,28 @@ const STATUS_BY_ERROR = new Map([
   [ConflictError, 409],
 ]);
 
+const CLIENT_ERROR_MESSAGES = {
+  400: 'La petición no es válida (revisa el JSON y la URL).',
+  404: 'Recurso no encontrado.',
+  413: 'El cuerpo de la petición es demasiado grande.',
+  415: 'Formato de contenido no admitido.',
+};
+
+function isClientError(error) {
+  return Number.isInteger(error.status) && error.status >= 400 && error.status < 500;
+}
+
 /** Traduce errores de dominio y de subida a respuestas HTTP con cuerpo JSON uniforme. */
 export function createErrorHandler({ logger = console, presentDetails = (details) => details } = {}) {
   // Express reconoce el middleware de error por su aridad (4 parámetros).
-  // eslint-disable-next-line no-unused-vars
   return (error, req, res, next) => {
     if (error instanceof multer.MulterError) {
       return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: uploadMessage(error) });
     }
-    if (error.type === 'entity.parse.failed') {
-      return res.status(400).json({ error: 'El cuerpo de la petición no es JSON válido.' });
+    if (res.headersSent) return next(error); // la respuesta ya empezó: solo queda cortar la conexión
+    if (isClientError(error)) {
+      // Errores 4xx de Express y sus middlewares (JSON mal formado o demasiado grande, URL inválida, estático inexistente…).
+      return res.status(error.status).json({ error: CLIENT_ERROR_MESSAGES[error.status] ?? 'Petición no válida.' });
     }
     const status = [...STATUS_BY_ERROR].find(([ErrorType]) => error instanceof ErrorType)?.[1];
     if (status) {

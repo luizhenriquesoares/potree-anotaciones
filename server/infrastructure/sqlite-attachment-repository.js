@@ -1,18 +1,21 @@
 /** Persistencia de los metadatos de adjuntos. El contenido binario vive en FileStorage. */
+const COLUMNS = 'id, annotation_id, kind, original_name, mime_type, size_bytes, storage_key, created_at';
+const QUALIFIED_COLUMNS = COLUMNS.split(', ').map((column) => `att.${column}`).join(', ');
+
 export class SqliteAttachmentRepository {
   #statements;
 
   constructor(db) {
     this.#statements = {
-      listByAnnotation: db.prepare('SELECT * FROM attachments WHERE annotation_id = ? ORDER BY created_at, id'),
+      listByAnnotation: db.prepare(`SELECT ${COLUMNS} FROM attachments WHERE annotation_id = ? ORDER BY created_at, id`),
       listByScene: db.prepare(`
-        SELECT att.* FROM attachments att
+        SELECT ${QUALIFIED_COLUMNS} FROM attachments att
           JOIN annotations ann ON ann.id = att.annotation_id
          WHERE ann.scene_id = ?
          ORDER BY att.created_at, att.id`),
-      findById: db.prepare('SELECT * FROM attachments WHERE id = ?'),
+      findById: db.prepare(`SELECT ${COLUMNS} FROM attachments WHERE id = ?`),
       insert: db.prepare(`
-        INSERT INTO attachments (id, annotation_id, kind, original_name, mime_type, size_bytes, storage_key, created_at)
+        INSERT INTO attachments (${COLUMNS})
         VALUES (:id, :annotationId, :kind, :originalName, :mimeType, :sizeBytes, :storageKey, :createdAt)`),
       delete: db.prepare('DELETE FROM attachments WHERE id = ?'),
     };

@@ -21,7 +21,7 @@ Variables opcionales: `PORT` (3000), `HOST` (127.0.0.1), `DATA_DIR` (`./data`), 
 ### Tests
 
 ```bash
-npm test                         # dominio, servicios, API y store del cliente (27 tests, < 1 s)
+npm test                         # dominio, servicios, API y store del cliente (35 tests, < 1 s)
 npx playwright install chromium  # solo la primera vez
 npm run test:e2e                 # escenario completo en un navegador real
 ```
@@ -101,8 +101,8 @@ Peculiaridades de Potree 1.8.2 encontradas y resueltas desde fuera: `title`/`des
 | [docs/spec.md](docs/spec.md) | Requisitos, suposiciones, modelo de datos y API |
 | [docs/plan.md](docs/plan.md) | Fases de implementación y verificación |
 | [docs/adr/](docs/adr/) | Registro de decisiones |
-| [.claude/agents/](.claude/agents/) | Agentes revisores `robert-martin` y `martin-fowler` |
-| [docs/revisiones/](docs/revisiones/) | Revisión en dos rondas y acuerdos aplicados |
+| [.claude/agents/](.claude/agents/) | Agentes revisores `robert-martin`, `martin-fowler` y `linus-torvalds` |
+| [docs/revisiones/](docs/revisiones/) | Tres rondas de revisión y los cambios aplicados |
 | [docs/uso-de-ia.md](docs/uso-de-ia.md) | Cómo se usaron los agentes y qué se corrigió |
 
 ## Limitaciones conocidas
