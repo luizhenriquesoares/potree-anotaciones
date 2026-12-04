@@ -46,3 +46,9 @@ export function formatBytes(bytes) {
 export function formatPosition({ x, y, z }) {
   return [x, y, z].map((value) => value.toFixed(2)).join(', ');
 }
+
+const DATE_FORMAT = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+export function formatDate(isoString) {
+  return DATE_FORMAT.format(new Date(isoString));
+}

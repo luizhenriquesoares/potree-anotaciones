@@ -28,14 +28,16 @@ npm run test:e2e                 # escenario completo en un navegador real
 
 ## Uso
 
-1. **+ Nueva** y clic sobre la nube (arrastrar sigue moviendo la cámara; Esc cancela).
+1. **Nueva anotación** y clic sobre la nube (arrastrar sigue moviendo la cámara; Esc cancela).
 2. Nombre, descripción e imágenes o ficheros (clic o arrastrar). **Crear anotación**.
-3. Clic en una anotación de la lista o en su etiqueta 3D para seleccionarla e ir a su vista.
+3. Clic en una anotación de la lista o en su etiqueta 3D para seleccionarla e ir a su vista. La tarjeta se despliega con la descripción completa, la galería de imágenes, los ficheros y la posición.
 4. **Editar** permite reubicarla, guardar la vista actual de la cámara y añadir o quitar adjuntos. Las imágenes se abren a pantalla completa.
 5. El selector **Escena** cambia de nube; cada escena tiene sus anotaciones.
 6. A la izquierda está la barra lateral del visor básico de Potree (medición, recorte, navegación…); se pliega con el botón ☰.
 
-![Edición con adjuntos](docs/img/edicion.png)
+| Estado vacío | Elegir el punto | Formulario |
+|---|---|---|
+| ![Estado vacío](docs/img/vacio.png) | ![Elegir punto](docs/img/elegir-punto.png) | ![Formulario](docs/img/edicion.png) |
 
 ## Arquitectura
 

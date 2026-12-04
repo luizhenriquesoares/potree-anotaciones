@@ -1,4 +1,5 @@
 import { formatBytes, h, replaceContent } from './dom.js';
+import { icon } from './icons.js';
 
 const IMAGE_EXTENSIONS = /\.(png|jpe?g|gif|webp)$/i;
 
@@ -72,8 +73,9 @@ export class AttachmentsEditor {
       files.length > 0 && h('ul', { class: 'file-list' }, files.map((file) => this.#fileRow(file))),
       h('label', { class: 'dropzone', onDragover: preventDefault, onDrop: (event) => this.#onDrop(event) },
         fileInput,
-        h('span', {}, 'Añadir imágenes o ficheros'),
-        h('small', {}, 'Haz clic o arrastra aquí'),
+        icon('upload', 20),
+        h('span', {}, 'Arrastra aquí o ', h('u', {}, 'elige ficheros')),
+        h('small', {}, 'Imágenes PNG, JPEG, GIF o WebP y cualquier otro fichero'),
       ),
     );
   }
@@ -88,6 +90,7 @@ export class AttachmentsEditor {
   #fileRow(file) {
     const name = file.url ? h('a', { href: file.url, download: file.name }, file.name) : h('span', {}, file.name);
     return h('li', { class: file.pending ? 'is-pending' : '' },
+      icon('file', 14),
       name,
       h('small', {}, file.pending ? `${formatBytes(file.size)} · pendiente` : formatBytes(file.size)),
       this.#removeButton(file),
@@ -98,7 +101,7 @@ export class AttachmentsEditor {
     return h('button', {
       type: 'button', class: 'icon-button', title: `Quitar ${item.name}`, 'aria-label': `Quitar ${item.name}`,
       onClick: () => { item.onRemove(); this.#render(); },
-    }, '×');
+    }, icon('close', 14));
   }
 
   #discard(file) {

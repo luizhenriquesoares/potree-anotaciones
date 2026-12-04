@@ -2,6 +2,7 @@ import { changedFields } from '../core/changed-fields.js';
 import { AnnotationFormView } from './annotation-form-view.js';
 import { AnnotationListView } from './annotation-list-view.js';
 import { h } from './dom.js';
+import { icon } from './icons.js';
 
 /**
  * Controlador de la interfaz de gestión.
@@ -21,7 +22,7 @@ export class AnnotationManager {
   #listView;
   #form = null;
   #pickingAbort = null;
-  #banner;
+  #pickingView;
 
   constructor({ root, store, viewerPort, limits, lightbox, toast, confirm }) {
     this.#root = root;
@@ -31,16 +32,18 @@ export class AnnotationManager {
     this.#lightbox = lightbox;
     this.#toast = toast;
     this.#confirm = confirm;
-    this.#banner = h('div', { class: 'picking-banner', role: 'status', hidden: true },
-      h('span', {}, 'Haz clic sobre la nube para situar la anotación. '),
-      h('button', { type: 'button', class: 'btn btn-small', onClick: () => this.#cancelPicking() }, 'Cancelar (Esc)'),
+    this.#pickingView = h('section', { class: 'picking-view', role: 'status' },
+      h('div', { class: 'picking-icon' }, icon('target', 30)),
+      h('h2', {}, 'Elige el punto'),
+      h('p', {}, 'Haz clic sobre la nube para situar la anotación. Puedes seguir moviendo la cámara arrastrando.'),
+      h('button', { type: 'button', class: 'btn', onClick: () => this.#cancelPicking() }, 'Cancelar', h('kbd', {}, 'Esc')),
     );
     this.#listView = new AnnotationListView({
       onCreate: () => this.#startCreate(),
       onSelect: (id) => this.#store.select(id),
       onEdit: (id) => this.#openEdit(id),
       onDelete: (id) => this.#delete(id),
-    });
+    }, lightbox);
 
     for (const type of ['reset', 'added', 'updated', 'removed', 'selected']) {
       store.addEventListener(type, () => this.#renderList());
@@ -86,10 +89,7 @@ export class AnnotationManager {
       lightbox: this.#lightbox,
       callbacks: {
         onCancel: () => this.#showList(),
-        onCaptureView: () => {
-          this.#toast.success('Vista de cámara actualizada; se guardará con la anotación.');
-          return this.#viewerPort.getCurrentView();
-        },
+        onCaptureView: () => this.#viewerPort.getCurrentView(),
         onRelocate: async (formView) => {
           const position = await this.#pickPosition();
           if (!position) return;
@@ -111,7 +111,7 @@ export class AnnotationManager {
       },
     });
     this.#form = form;
-    this.#root.replaceChildren(this.#banner, form.element);
+    this.#root.replaceChildren(form.element);
     form.focus();
   }
 
@@ -149,9 +149,10 @@ export class AnnotationManager {
   async #pickPosition() {
     this.#cancelPicking();
     this.#pickingAbort = new AbortController();
-    this.#banner.hidden = false;
+    const previousView = [...this.#root.children];
+    this.#root.replaceChildren(this.#pickingView);
     const position = await this.#viewerPort.pickPoint({ signal: this.#pickingAbort.signal });
-    this.#banner.hidden = true;
+    this.#root.replaceChildren(...previousView);
     this.#pickingAbort = null;
     return position;
   }
@@ -162,7 +163,7 @@ export class AnnotationManager {
 
   #showList() {
     this.#closeForm();
-    this.#root.replaceChildren(this.#banner, this.#listView.element);
+    this.#root.replaceChildren(this.#listView.element);
     this.#renderList();
   }
 

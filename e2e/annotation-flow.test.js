@@ -69,7 +69,7 @@ describe('flujo completo en el navegador', () => {
   it('ciclo de vida completo de una anotación', async (t) => {
     await t.test('crea una anotación con clic sobre la nube, adjuntos incluidos', async () => {
       await openViewer();
-      await page.getByRole('button', { name: '+ Nueva' }).click();
+      await page.getByRole('button', { name: 'Nueva anotación' }).click();
       await clickCloudCenter();
       await page.waitForSelector('#annotation-name');
 
@@ -92,6 +92,13 @@ describe('flujo completo en el navegador', () => {
     await t.test('persiste tras recargar y muestra la imagen adjunta', async () => {
       await openViewer();
       await page.waitForSelector('.annotation-row');
+
+      // Seleccionar despliega el detalle: la imagen se ve sin entrar en edición.
+      await page.locator('.row-summary').click();
+      await page.locator('.gallery-thumb').click();
+      await page.waitForSelector('dialog.lightbox[open]');
+      await page.keyboard.press('Escape');
+
       await page.locator('.annotation-row').getByRole('button', { name: 'Editar' }).click();
       assert.equal(await page.locator('.thumbnail img').count(), 1);
       assert.equal(await page.locator('.file-list a').textContent(), 'informe.txt');
@@ -112,7 +119,7 @@ describe('flujo completo en el navegador', () => {
     await t.test('elimina la anotación de la lista y de la escena', async () => {
       await page.locator('.annotation-row').getByRole('button', { name: 'Eliminar' }).click();
       await page.click('[data-testid=confirm-accept]');
-      await page.waitForSelector('.annotation-list .empty');
+      await page.waitForSelector('.list-body .empty');
       assert.equal(await label3d('Cabeza').count(), 0);
       assert.deepEqual(await sidebarTreeTitles(), [], 'el árbol de Potree no conserva la anotación borrada');
     });

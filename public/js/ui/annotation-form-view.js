@@ -1,5 +1,6 @@
 import { AttachmentsEditor } from './attachments-editor.js';
 import { formatPosition, h } from './dom.js';
+import { icon } from './icons.js';
 
 /**
  * Formulario de alta y edición. Recoge los datos y los entrega en onSubmit;
@@ -12,6 +13,8 @@ export class AnnotationFormView {
   #positionOutput;
   #errorBox;
   #submitButton;
+  #nameCounter;
+  #viewStatus;
   #attachments;
   #state;
   #callbacks;
@@ -40,30 +43,52 @@ export class AnnotationFormView {
     this.#errorBox = h('div', { class: 'form-error', role: 'alert', hidden: true });
     this.#submitButton = h('button', { class: 'btn btn-primary', type: 'submit' }, mode === 'create' ? 'Crear anotación' : 'Guardar cambios');
 
+    this.#nameCounter = h('small', { class: 'char-counter' });
+    this.#nameInput.addEventListener('input', () => this.#renderNameCounter(limits.nameMaxLength));
+    this.#viewStatus = h('span', { class: 'hint' }, viewHint(this.#state.camera, mode));
+
     this.#element = h('form', { class: 'form-view', novalidate: true, onSubmit: (event) => this.#submit(event) },
-      h('div', { class: 'panel-header' },
+      h('header', { class: 'panel-header' },
+        h('button', { type: 'button', class: 'icon-button', title: 'Volver al listado', 'aria-label': 'Volver al listado', onClick: callbacks.onCancel }, icon('back', 18)),
         h('h2', {}, mode === 'create' ? 'Nueva anotación' : 'Editar anotación'),
       ),
-      h('label', { for: 'annotation-name' }, 'Nombre ', h('span', { class: 'required' }, '*')),
-      this.#nameInput,
-      h('label', { for: 'annotation-description' }, 'Descripción'),
-      this.#descriptionInput,
-      h('div', { class: 'field-row' },
-        h('div', {}, h('span', { class: 'label' }, 'Posición'), this.#positionOutput),
-        h('button', { type: 'button', class: 'btn btn-small', onClick: () => callbacks.onRelocate(this) }, 'Reubicar'),
+      h('div', { class: 'form-body' },
+        h('fieldset', {},
+          h('div', { class: 'label-row' },
+            h('label', { for: 'annotation-name' }, 'Nombre ', h('span', { class: 'required', title: 'Obligatorio' }, '*')),
+            this.#nameCounter,
+          ),
+          this.#nameInput,
+          h('label', { for: 'annotation-description' }, 'Descripción'),
+          this.#descriptionInput,
+        ),
+        h('fieldset', {},
+          h('legend', {}, 'Ubicación'),
+          h('div', { class: 'location-card' },
+            h('div', { class: 'location-row' },
+              icon('target'),
+              h('div', {}, h('span', { class: 'location-title' }, 'Punto en la nube'), this.#positionOutput),
+              h('button', { type: 'button', class: 'btn btn-small', onClick: () => callbacks.onRelocate(this) }, 'Reubicar'),
+            ),
+            h('div', { class: 'location-row' },
+              icon('camera'),
+              h('div', {}, h('span', { class: 'location-title' }, 'Vista de cámara'), this.#viewStatus),
+              h('button', { type: 'button', class: 'btn btn-small', onClick: () => this.#captureView() }, 'Usar vista actual'),
+            ),
+          ),
+        ),
+        h('fieldset', {},
+          h('legend', {}, 'Imágenes y ficheros'),
+          this.#attachments.element,
+        ),
+        this.#errorBox,
       ),
-      h('div', { class: 'field-row' },
-        h('span', { class: 'hint' }, 'La vista de cámara se usa al ir a la anotación.'),
-        h('button', { type: 'button', class: 'btn btn-small', onClick: () => this.#captureView() }, 'Usar vista actual'),
-      ),
-      h('span', { class: 'label' }, 'Imágenes y ficheros'),
-      this.#attachments.element,
-      this.#errorBox,
-      h('div', { class: 'form-actions' },
+      h('footer', { class: 'form-actions' },
         h('button', { class: 'btn', type: 'button', onClick: callbacks.onCancel }, 'Cancelar'),
         this.#submitButton,
       ),
     );
+    this.#renderNameCounter(limits.nameMaxLength);
     this.#renderPosition();
   }
 
@@ -96,6 +121,11 @@ export class AnnotationFormView {
 
   #captureView() {
     this.#state.camera = this.#callbacks.onCaptureView();
+    this.#viewStatus.textContent = 'Vista actual capturada; se guardará con la anotación.';
+  }
+
+  #renderNameCounter(maxLength) {
+    this.#nameCounter.textContent = `${this.#nameInput.value.length}/${maxLength}`;
   }
 
   #renderPosition() {
@@ -122,4 +152,9 @@ export class AnnotationFormView {
       attachmentIdsToRemove: this.#attachments.attachmentIdsToRemove,
     });
   }
+}
+
+function viewHint(camera, mode) {
+  if (mode === 'create') return 'Se guardará la vista desde la que has hecho clic.';
+  return camera ? 'Al seleccionar la anotación, la cámara vuelve a la vista guardada.' : 'Sin vista guardada.';
 }

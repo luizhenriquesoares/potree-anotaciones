@@ -61,7 +61,7 @@ Errores: `{ "error": "mensaje", "details": {...} }` con `400`, `404`, `409`, `41
 
 ## Flujos de usuario
 
-1. **Alta:** «+ Nueva» → clic sobre la nube (Esc cancela) → aparece un marcador provisional → nombre, descripción y adjuntos → «Crear».
+1. **Alta:** «Nueva anotación» → clic sobre la nube (Esc cancela) → aparece un marcador provisional → nombre, descripción y adjuntos → «Crear».
 2. **Selección:** clic en la lista o en la etiqueta 3D → se resalta en ambos lados y la cámara vuela a la vista guardada.
 3. **Edición:** cambiar campos, reubicar con otro clic, capturar la vista actual, añadir o quitar adjuntos. Nada se aplica hasta «Guardar»; «Cancelar» lo descarta todo.
 4. **Baja:** confirmación modal con el número de adjuntos que se borrarán.
