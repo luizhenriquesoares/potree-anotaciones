@@ -2,23 +2,25 @@
  * Persistencia de anotaciones en SQLite. Solo traduce entre filas y objetos;
  * las reglas (validación, concurrencia) viven en la capa de aplicación.
  */
+const COLUMNS = `id, scene_id, name, description, position_x, position_y, position_z,
+                 camera_json, version, created_at, updated_at`;
+
 export class SqliteAnnotationRepository {
   #statements;
 
   constructor(db) {
     this.#statements = {
-      listByScene: db.prepare('SELECT * FROM annotations WHERE scene_id = ? ORDER BY created_at, id'),
-      findById: db.prepare('SELECT * FROM annotations WHERE id = ?'),
+      listByScene: db.prepare(`SELECT ${COLUMNS} FROM annotations WHERE scene_id = ? ORDER BY created_at, id`),
+      findById: db.prepare(`SELECT ${COLUMNS} FROM annotations WHERE id = ?`),
       insert: db.prepare(`
-        INSERT INTO annotations (id, scene_id, name, description, position_x, position_y, position_z,
-                                 camera_json, version, created_at, updated_at)
-        VALUES (:id, :sceneId, :name, :description, :x, :y, :z, :cameraJson, 1, :now, :now)`),
+        INSERT INTO annotations (${COLUMNS})
+        VALUES (:id, :sceneId, :name, :description, :x, :y, :z, :cameraJson, :version, :createdAt, :updatedAt)`),
       update: db.prepare(`
         UPDATE annotations
            SET name = :name, description = :description,
                position_x = :x, position_y = :y, position_z = :z,
-               camera_json = :cameraJson, version = version + 1, updated_at = :now
-         WHERE id = :id AND version = :version`),
+               camera_json = :cameraJson, version = version + 1, updated_at = :updatedAt
+         WHERE id = :id AND version = :expectedVersion`),
       delete: db.prepare('DELETE FROM annotations WHERE id = ?'),
     };
   }
@@ -36,18 +38,18 @@ export class SqliteAnnotationRepository {
     this.#statements.insert.run({
       id: annotation.id,
       sceneId: annotation.sceneId,
+      version: annotation.version,
+      createdAt: annotation.createdAt,
       ...toColumns(annotation),
-      now: annotation.createdAt,
     });
   }
 
   /** @returns {boolean} false si la versión ya no coincide (otro cliente editó antes). */
-  updateIfVersionMatches(annotation, expectedVersion, now) {
+  updateIfVersionMatches(annotation, expectedVersion) {
     const { changes } = this.#statements.update.run({
       id: annotation.id,
-      version: expectedVersion,
+      expectedVersion,
       ...toColumns(annotation),
-      now,
     });
     return changes === 1;
   }
@@ -65,6 +67,7 @@ function toColumns(annotation) {
     y: annotation.position.y,
     z: annotation.position.z,
     cameraJson: annotation.camera ? JSON.stringify(annotation.camera) : null,
+    updatedAt: annotation.updatedAt,
   };
 }
 
