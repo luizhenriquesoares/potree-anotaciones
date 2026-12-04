@@ -1,0 +1,100 @@
+// Prueba de extremo a extremo con un navegador real (Playwright + Chromium, WebGL por software).
+// Requiere `npm run setup` y `npx playwright install chromium`.
+// Si ya tienes un Chromium instalado, puedes indicarlo con CHROMIUM_PATH.
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import { chromium } from 'playwright';
+import { loadConfig } from '../server/config.js';
+import { createContainer } from '../server/container.js';
+import { createApp } from '../server/http/create-app.js';
+import { PNG_1x1 } from '../test/helpers.js';
+
+describe('flujo completo en el navegador', () => {
+  let server; let container; let browser; let page; let baseUrl; let dataDir;
+  const fixtures = {};
+
+  before(async () => {
+    dataDir = mkdtempSync(join(tmpdir(), 'anotaciones-e2e-'));
+    fixtures.image = join(dataDir, 'foto.png');
+    fixtures.document = join(dataDir, 'informe.txt');
+    writeFileSync(fixtures.image, PNG_1x1);
+    writeFileSync(fixtures.document, 'informe de inspección');
+
+    const config = loadConfig({ DATA_DIR: dataDir });
+    container = await createContainer(config);
+    server = await new Promise((resolve) => {
+      const instance = createApp({ ...container, config }).listen(0, '127.0.0.1', () => resolve(instance));
+    });
+    baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+    browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM_PATH,
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    });
+    page = await browser.newPage({ viewport: { width: 1400, height: 850 } });
+  });
+
+  after(async () => {
+    await browser?.close();
+    await new Promise((resolve) => server?.close(resolve));
+    container?.close();
+    rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  const openViewer = async () => {
+    await page.goto(baseUrl);
+    await page.waitForFunction(() => window.__annotationApp?.viewer.scene.pointclouds.length > 0);
+    await page.waitForTimeout(2000); // deja que Potree cargue los primeros nodos para poder picar
+  };
+
+  const clickCloudCenter = async () => {
+    const box = await page.locator('#potree_render_area canvas').first().boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  };
+
+  it('crea una anotación con clic sobre la nube, adjuntos incluidos', async () => {
+    await openViewer();
+    await page.getByRole('button', { name: '+ Nueva' }).click();
+    await clickCloudCenter();
+
+    await page.fill('#annotation-name', 'Cabeza <b>del</b> león');
+    await page.fill('#annotation-description', 'Detalle de la melena');
+    await page.setInputFiles('[data-testid=attachment-input]', [fixtures.image, fixtures.document]);
+    await page.getByRole('button', { name: 'Crear anotación' }).click();
+
+    await page.waitForSelector('.annotation-item');
+    assert.deepEqual(await page.locator('.item-name').allTextContents(), ['Cabeza <b>del</b> león']);
+    const label = page.locator('.annotation .annotation-label', { hasText: 'Cabeza' });
+    assert.equal(await label.textContent(), 'Cabeza <b>del</b> león', 'el título se muestra como texto, no como HTML');
+    assert.equal(await page.locator('.annotation-label b').count(), 0);
+  });
+
+  it('persiste tras recargar y muestra la imagen adjunta', async () => {
+    await openViewer();
+    await page.waitForSelector('.annotation-item');
+    await page.locator('.annotation-item').getByRole('button', { name: 'Editar' }).click();
+    assert.equal(await page.locator('.thumbnail img').count(), 1);
+    assert.equal(await page.locator('.file-list a').textContent(), 'informe.txt');
+
+    await page.locator('.thumbnail img').click();
+    assert.ok(await page.locator('dialog.lightbox[open]').isVisible());
+    await page.keyboard.press('Escape');
+  });
+
+  it('edita el nombre y lo refleja en la lista y en la escena 3D', async () => {
+    await page.fill('#annotation-name', 'Cabeza editada');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await page.waitForSelector('.item-name:text("Cabeza editada")');
+    assert.equal(await page.locator('.annotation .annotation-label', { hasText: 'Cabeza editada' }).count(), 1);
+  });
+
+  it('elimina la anotación de la lista y de la escena', async () => {
+    await page.locator('.annotation-item').getByRole('button', { name: 'Eliminar' }).click();
+    await page.click('[data-testid=confirm-accept]');
+    await page.waitForSelector('.annotation-list .empty');
+    assert.equal(await page.locator('.annotation .annotation-label', { hasText: 'Cabeza' }).count(), 0);
+  });
+});

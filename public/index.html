@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de anotaciones · Potree</title>
+  <link rel="stylesheet" href="/potree/build/potree/potree.css">
+  <link rel="stylesheet" href="/potree/libs/jquery-ui/jquery-ui.min.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <!-- Dependencias de Potree 1.8.2, tal como las carga su visor básico de ejemplo. -->
+  <script src="/potree/libs/jquery/jquery-3.1.1.min.js"></script>
+  <script src="/potree/libs/jquery-ui/jquery-ui.min.js"></script>
+  <script src="/potree/libs/other/BinaryHeap.js"></script>
+  <script src="/potree/libs/tween/tween.min.js"></script>
+  <script src="/potree/libs/d3/d3.js"></script>
+  <script src="/potree/libs/proj4/proj4.js"></script>
+  <script src="/potree/libs/i18next/i18next.js"></script>
+  <script src="/potree/build/potree/potree.js"></script>
+  <script src="/potree/libs/plasio/js/laslaz.js"></script>
+
+  <header class="app-header">
+    <h1>Gestor de anotaciones</h1>
+    <div id="scene-picker" class="scene-picker"></div>
+  </header>
+
+  <main class="app-layout">
+    <div class="potree_container viewer-container">
+      <div id="potree_render_area"></div>
+    </div>
+    <aside id="annotation-manager" class="manager-panel" aria-label="Gestor de anotaciones"></aside>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
