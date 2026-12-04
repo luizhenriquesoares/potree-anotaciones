@@ -25,11 +25,14 @@ async function main() {
   const camera = new PotreeCamera(viewer);
   bindStoreToAnnotationLayer(store, layer);
 
+  const { scenes, limits } = await api.getConfig();
+
   new AnnotationManager({
     root: document.getElementById('annotation-manager'),
     store,
+    limits,
     // Puerto mínimo que la interfaz necesita del visor (segregación de interfaces).
-    picker: {
+    viewerPort: {
       pickPoint: (options) => picker.pickPoint(options),
       getCurrentView: () => camera.getCurrentView(),
       showDraft: (position) => layer.showDraft(position),
@@ -40,10 +43,12 @@ async function main() {
     confirm: new ConfirmDialog(document.body),
   });
 
-  const { scenes } = await api.getConfig();
+  let latestSceneRequest = 0;
   const openScene = async (scene) => {
+    const request = ++latestSceneRequest;
     try {
       await sceneLoader.load(scene);
+      if (request !== latestSceneRequest) return; // el usuario ya eligió otra escena
       await store.loadScene(scene.id);
       history.replaceState(null, '', `?scene=${encodeURIComponent(scene.id)}`);
     } catch (error) {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { rmSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
-import { PNG_1x1, startTestServer } from './helpers.js';
+import { PNG_1x1, createTempDataDir, startTestServer } from './helpers.js';
 
 const validAnnotation = {
   sceneId: 'lion_takanawa',
@@ -131,10 +132,44 @@ describe('API de anotaciones', () => {
     assert.equal((await request(second.url)).status, 404);
   });
 
-  it('persiste entre reinicios del servidor', async () => {
-    // Cubierto por el test e2e (recarga de la página); aquí basta con comprobar que GET relee de SQLite.
-    const created = await createAnnotation({ name: 'Persistente' });
-    const fetched = await (await request(`/api/annotations/${created.id}`)).json();
-    assert.equal(fetched.name, 'Persistente');
+  it('rechaza escenas que no están en el catálogo', async () => {
+    const response = await sendJson('/api/annotations', 'POST', { ...validAnnotation, sceneId: 'inventada' });
+    assert.equal(response.status, 400);
+    assert.ok((await response.json()).details.sceneId);
+    assert.equal((await request('/api/annotations?sceneId=inventada')).status, 400);
+  });
+
+  it('expone los límites de validación para el cliente', async () => {
+    const { limits } = await (await request('/api/config')).json();
+    assert.equal(limits.nameMaxLength, 120);
+    assert.equal(limits.maxFileSizeBytes, 1024 * 1024);
+  });
+});
+
+describe('persistencia entre sesiones', () => {
+  it('conserva anotaciones y adjuntos al reiniciar el servidor', async () => {
+    const dataDir = createTempDataDir();
+    try {
+      const first = await startTestServer({ dataDir });
+      const created = await (await fetch(`${first.baseUrl}/api/annotations`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...validAnnotation, name: 'Persistente' }),
+      })).json();
+      const form = new FormData();
+      form.append('files', new Blob([PNG_1x1], { type: 'image/png' }), 'foto.png');
+      await fetch(`${first.baseUrl}/api/annotations/${created.id}/attachments`, { method: 'POST', body: form });
+      await first.stop();
+
+      const second = await startTestServer({ dataDir });
+      const [restored] = await (await fetch(`${second.baseUrl}/api/annotations?sceneId=lion_takanawa`)).json();
+      assert.equal(restored.name, 'Persistente');
+      assert.equal(restored.attachments.length, 1);
+      const image = await fetch(`${second.baseUrl}${restored.attachments[0].url}`);
+      assert.deepEqual(Buffer.from(await image.arrayBuffer()), PNG_1x1);
+      await second.stop();
+    } finally {
+      rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 });

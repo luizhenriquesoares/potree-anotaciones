@@ -7,7 +7,7 @@ import { SqliteAnnotationRepository } from './infrastructure/sqlite-annotation-r
 import { SqliteAttachmentRepository } from './infrastructure/sqlite-attachment-repository.js';
 
 /** Crea las dependencias concretas y las inyecta en los servicios (inversión de dependencias). */
-export async function createContainer(config) {
+export async function createContainer(config, { logger = console } = {}) {
   const db = openDatabase(config.databaseFile);
   const fileStorage = new LocalFileStorage(config.filesDir);
   await fileStorage.init();
@@ -18,6 +18,8 @@ export async function createContainer(config) {
     fileStorage,
     clock: () => new Date().toISOString(),
     idGenerator: randomUUID,
+    sceneIds: config.scenes.map(({ id }) => id),
+    logger,
   };
 
   return {

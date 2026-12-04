@@ -1,8 +1,6 @@
 import { AttachmentsEditor } from './attachments-editor.js';
 import { formatPosition, h } from './dom.js';
 
-const NAME_MAX_LENGTH = 120;
-
 /**
  * Formulario de alta y edición. Recoge los datos y los entrega en onSubmit;
  * no sabe si se guardan por HTTP ni cómo se pinta la anotación en 3D.
@@ -22,18 +20,21 @@ export class AnnotationFormView {
    * @param {object} options
    * @param {'create'|'edit'} options.mode
    * @param {{name?, description?, position, camera?, attachments?}} options.initial
+   * @param {{nameMaxLength: number, descriptionMaxLength: number}} options.limits  leídos de /api/config
    * @param {{onSubmit, onCancel, onRelocate, onCaptureView}} options.callbacks
    */
-  constructor({ mode, initial, lightbox, callbacks }) {
+  constructor({ mode, initial, limits, lightbox, callbacks }) {
     this.#callbacks = callbacks;
     this.#state = { position: initial.position, camera: initial.camera ?? null };
     this.#attachments = new AttachmentsEditor({ attachments: initial.attachments ?? [], lightbox });
 
     this.#nameInput = h('input', {
-      id: 'annotation-name', name: 'name', required: true, maxLength: NAME_MAX_LENGTH,
+      id: 'annotation-name', name: 'name', required: true, maxLength: limits.nameMaxLength,
       value: initial.name ?? '', autocomplete: 'off',
     });
-    this.#descriptionInput = h('textarea', { id: 'annotation-description', name: 'description', rows: 4 });
+    this.#descriptionInput = h('textarea', {
+      id: 'annotation-description', name: 'description', rows: 4, maxLength: limits.descriptionMaxLength,
+    });
     this.#descriptionInput.value = initial.description ?? '';
     this.#positionOutput = h('output', { class: 'position', 'data-testid': 'annotation-position' });
     this.#errorBox = h('div', { class: 'form-error', role: 'alert', hidden: true });

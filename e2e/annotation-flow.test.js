@@ -46,8 +46,11 @@ describe('flujo completo en el navegador', () => {
 
   const openViewer = async () => {
     await page.goto(baseUrl);
-    await page.waitForFunction(() => window.__annotationApp?.viewer.scene.pointclouds.length > 0);
-    await page.waitForTimeout(2000); // deja que Potree cargue los primeros nodos para poder picar
+    // Espera a que Potree haya cargado nodos visibles de la nube: sin ellos el clic no encuentra puntos.
+    await page.waitForFunction(() => {
+      const pointcloud = window.__annotationApp?.viewer.scene.pointclouds[0];
+      return pointcloud?.visibleNodes.length > 0;
+    });
   };
 
   const clickCloudCenter = async () => {
@@ -55,46 +58,52 @@ describe('flujo completo en el navegador', () => {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   };
 
-  it('crea una anotación con clic sobre la nube, adjuntos incluidos', async () => {
-    await openViewer();
-    await page.getByRole('button', { name: '+ Nueva' }).click();
-    await clickCloudCenter();
+  const label3d = (text) => page.locator('.annotation .annotation-label', { hasText: text });
 
-    await page.fill('#annotation-name', 'Cabeza <b>del</b> león');
-    await page.fill('#annotation-description', 'Detalle de la melena');
-    await page.setInputFiles('[data-testid=attachment-input]', [fixtures.image, fixtures.document]);
-    await page.getByRole('button', { name: 'Crear anotación' }).click();
+  // Un único escenario con pasos con nombre: cada paso usa el estado del anterior,
+  // y así queda explícito en lugar de esconderse en tests aparentemente independientes.
+  it('ciclo de vida completo de una anotación', async (t) => {
+    await t.test('crea una anotación con clic sobre la nube, adjuntos incluidos', async () => {
+      await openViewer();
+      await page.getByRole('button', { name: '+ Nueva' }).click();
+      await clickCloudCenter();
+      await page.waitForSelector('#annotation-name');
 
-    await page.waitForSelector('.annotation-item');
-    assert.deepEqual(await page.locator('.item-name').allTextContents(), ['Cabeza <b>del</b> león']);
-    const label = page.locator('.annotation .annotation-label', { hasText: 'Cabeza' });
-    assert.equal(await label.textContent(), 'Cabeza <b>del</b> león', 'el título se muestra como texto, no como HTML');
-    assert.equal(await page.locator('.annotation-label b').count(), 0);
-  });
+      await page.fill('#annotation-name', 'Cabeza <b>del</b> león');
+      await page.fill('#annotation-description', 'Detalle de la melena');
+      await page.setInputFiles('[data-testid=attachment-input]', [fixtures.image, fixtures.document]);
+      await page.getByRole('button', { name: 'Crear anotación' }).click();
 
-  it('persiste tras recargar y muestra la imagen adjunta', async () => {
-    await openViewer();
-    await page.waitForSelector('.annotation-item');
-    await page.locator('.annotation-item').getByRole('button', { name: 'Editar' }).click();
-    assert.equal(await page.locator('.thumbnail img').count(), 1);
-    assert.equal(await page.locator('.file-list a').textContent(), 'informe.txt');
+      await page.waitForSelector('.annotation-item');
+      assert.deepEqual(await page.locator('.item-name').allTextContents(), ['Cabeza <b>del</b> león']);
+      assert.equal(await label3d('Cabeza').textContent(), 'Cabeza <b>del</b> león', 'el título se muestra como texto, no como HTML');
+      assert.equal(await page.locator('.annotation-label b').count(), 0);
+    });
 
-    await page.locator('.thumbnail img').click();
-    assert.ok(await page.locator('dialog.lightbox[open]').isVisible());
-    await page.keyboard.press('Escape');
-  });
+    await t.test('persiste tras recargar y muestra la imagen adjunta', async () => {
+      await openViewer();
+      await page.waitForSelector('.annotation-item');
+      await page.locator('.annotation-item').getByRole('button', { name: 'Editar' }).click();
+      assert.equal(await page.locator('.thumbnail img').count(), 1);
+      assert.equal(await page.locator('.file-list a').textContent(), 'informe.txt');
 
-  it('edita el nombre y lo refleja en la lista y en la escena 3D', async () => {
-    await page.fill('#annotation-name', 'Cabeza editada');
-    await page.getByRole('button', { name: 'Guardar cambios' }).click();
-    await page.waitForSelector('.item-name:text("Cabeza editada")');
-    assert.equal(await page.locator('.annotation .annotation-label', { hasText: 'Cabeza editada' }).count(), 1);
-  });
+      await page.locator('.thumbnail img').click();
+      await page.waitForSelector('dialog.lightbox[open]');
+      await page.keyboard.press('Escape');
+    });
 
-  it('elimina la anotación de la lista y de la escena', async () => {
-    await page.locator('.annotation-item').getByRole('button', { name: 'Eliminar' }).click();
-    await page.click('[data-testid=confirm-accept]');
-    await page.waitForSelector('.annotation-list .empty');
-    assert.equal(await page.locator('.annotation .annotation-label', { hasText: 'Cabeza' }).count(), 0);
+    await t.test('edita el nombre y lo refleja en la lista y en la escena 3D', async () => {
+      await page.fill('#annotation-name', 'Cabeza editada');
+      await page.getByRole('button', { name: 'Guardar cambios' }).click();
+      await page.waitForSelector('.item-name:text("Cabeza editada")');
+      assert.equal(await label3d('Cabeza editada').count(), 1);
+    });
+
+    await t.test('elimina la anotación de la lista y de la escena', async () => {
+      await page.locator('.annotation-item').getByRole('button', { name: 'Eliminar' }).click();
+      await page.click('[data-testid=confirm-accept]');
+      await page.waitForSelector('.annotation-list .empty');
+      assert.equal(await label3d('Cabeza').count(), 0);
+    });
   });
 });

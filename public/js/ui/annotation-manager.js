@@ -1,3 +1,4 @@
+import { changedFields } from '../core/changed-fields.js';
 import { AnnotationFormView } from './annotation-form-view.js';
 import { AnnotationListView } from './annotation-list-view.js';
 import { h } from './dom.js';
@@ -5,14 +6,15 @@ import { h } from './dom.js';
 /**
  * Controlador de la interfaz de gestión.
  * Depende solo de:
- *  - store:  estado y operaciones de anotaciones (AnnotationStore);
- *  - picker: puerto mínimo hacia el visor { pickPoint, getCurrentView, showDraft, clearDraft }.
+ *  - store:      estado y operaciones de anotaciones (AnnotationStore);
+ *  - viewerPort: puerto mínimo hacia el visor { pickPoint, getCurrentView, showDraft, clearDraft }.
  * No importa nada de Potree; podría montarse sobre otro visor que ofrezca el mismo puerto.
  */
 export class AnnotationManager {
   #root;
   #store;
-  #picker;
+  #viewerPort;
+  #limits;
   #lightbox;
   #toast;
   #confirm;
@@ -21,10 +23,11 @@ export class AnnotationManager {
   #pickingAbort = null;
   #banner;
 
-  constructor({ root, store, picker, lightbox, toast, confirm }) {
+  constructor({ root, store, viewerPort, limits, lightbox, toast, confirm }) {
     this.#root = root;
     this.#store = store;
-    this.#picker = picker;
+    this.#viewerPort = viewerPort;
+    this.#limits = limits;
     this.#lightbox = lightbox;
     this.#toast = toast;
     this.#confirm = confirm;
@@ -49,11 +52,12 @@ export class AnnotationManager {
     this.#closeForm();
     const position = await this.#pickPosition();
     if (!position) return this.#showList();
-    this.#picker.showDraft(position);
+    this.#viewerPort.showDraft(position);
     this.#openForm({
       mode: 'create',
-      initial: { position, camera: this.#picker.getCurrentView() },
+      initial: { position, camera: this.#viewerPort.getCurrentView() },
       onSubmit: ({ fields, filesToAdd }) => this.#store.create(fields, filesToAdd),
+      onPartialFailure: (error) => this.#continueEditing(error.annotationId, error.message),
       successMessage: 'Anotación creada.',
     });
   }
@@ -67,28 +71,30 @@ export class AnnotationManager {
       initial: annotation,
       onSubmit: ({ fields, filesToAdd, attachmentIdsToRemove }) =>
         this.#store.update(id, changedFields(annotation, fields), { filesToAdd, attachmentIdsToRemove }),
-      onConflict: () => this.#reopenAfterConflict(id),
+      onConflict: () => this.#continueEditing(id, 'Otra sesión modificó esta anotación. Se han cargado sus datos actuales; revisa y vuelve a guardar.'),
+      onPartialFailure: (error) => this.#continueEditing(id, error.message),
       successMessage: 'Cambios guardados.',
     });
   }
 
-  #openForm({ mode, initial, onSubmit, onConflict, successMessage }) {
+  #openForm({ mode, initial, onSubmit, onConflict, onPartialFailure, successMessage }) {
     this.#closeForm();
     const form = new AnnotationFormView({
       mode,
       initial,
+      limits: this.#limits,
       lightbox: this.#lightbox,
       callbacks: {
         onCancel: () => this.#showList(),
         onCaptureView: () => {
           this.#toast.success('Vista de cámara actualizada; se guardará con la anotación.');
-          return this.#picker.getCurrentView();
+          return this.#viewerPort.getCurrentView();
         },
         onRelocate: async (formView) => {
           const position = await this.#pickPosition();
           if (!position) return;
           formView.setPosition(position);
-          this.#picker.showDraft(position);
+          this.#viewerPort.showDraft(position);
         },
         onSubmit: async (values) => {
           form.setBusy(true);
@@ -99,8 +105,7 @@ export class AnnotationManager {
             this.#store.select(saved.id);
           } catch (error) {
             form.setBusy(false);
-            if (error.isConflict && onConflict) return onConflict();
-            form.showError(error.message);
+            this.#handleSaveError(error, { form, mode, onConflict, onPartialFailure });
           }
         },
       },
@@ -110,10 +115,22 @@ export class AnnotationManager {
     form.focus();
   }
 
-  async #reopenAfterConflict(id) {
-    await this.#store.refresh(id);
+  #handleSaveError(error, { form, mode, onConflict, onPartialFailure }) {
+    if (error.isConflict && onConflict) return onConflict();
+    // Un 400 es un error en los datos del formulario: se muestra sin perder lo escrito.
+    const isPartialFailure = error.annotationId || (mode === 'edit' && error.status !== 400);
+    if (isPartialFailure) return onPartialFailure(error);
+    return form.showError(error.message);
+  }
+
+  /**
+   * Tras un conflicto o un fallo a medias, reabre la edición con los datos que hay
+   * en el servidor. Así un reintento nunca duplica ni repite operaciones ya hechas.
+   */
+  async #continueEditing(id, message) {
+    await this.#store.refresh(id).catch(() => {});
     this.#openEdit(id);
-    this.#form.showError('Otra sesión modificó esta anotación. Se han cargado sus datos actuales; revisa y vuelve a guardar.');
+    this.#form?.showError(message);
   }
 
   async #delete(id) {
@@ -133,7 +150,7 @@ export class AnnotationManager {
     this.#cancelPicking();
     this.#pickingAbort = new AbortController();
     this.#banner.hidden = false;
-    const position = await this.#picker.pickPoint({ signal: this.#pickingAbort.signal });
+    const position = await this.#viewerPort.pickPoint({ signal: this.#pickingAbort.signal });
     this.#banner.hidden = true;
     this.#pickingAbort = null;
     return position;
@@ -151,7 +168,7 @@ export class AnnotationManager {
 
   #closeForm() {
     this.#cancelPicking();
-    this.#picker.clearDraft();
+    this.#viewerPort.clearDraft();
     this.#form?.dispose();
     this.#form = null;
   }
@@ -159,13 +176,4 @@ export class AnnotationManager {
   #renderList() {
     this.#listView.render(this.#store.all(), this.#store.selectedId);
   }
-}
-
-/** Solo se envían los campos que cambiaron, para no pisar ediciones ajenas sin necesidad. */
-function changedFields(original, fields) {
-  const changes = {};
-  for (const [key, value] of Object.entries(fields)) {
-    if (JSON.stringify(original[key] ?? null) !== JSON.stringify(value ?? null)) changes[key] = value;
-  }
-  return changes;
 }

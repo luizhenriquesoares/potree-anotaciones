@@ -29,8 +29,14 @@ export class AttachmentService {
       throw new NotFoundError('La anotación no existe.');
     }
     const created = [];
-    for (const upload of uploads) {
-      created.push(await this.#add(annotationId, upload));
+    try {
+      for (const upload of uploads) {
+        created.push(await this.#add(annotationId, upload));
+      }
+    } finally {
+      // Si una subida falla, los temporales que aún no se procesaron no deben quedarse en disco.
+      const pending = uploads.slice(created.length);
+      await Promise.all(pending.map(({ tempPath }) => this.#storage.discardTempFile(tempPath)));
     }
     return created;
   }

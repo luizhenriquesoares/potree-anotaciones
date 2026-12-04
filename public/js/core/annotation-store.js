@@ -1,4 +1,15 @@
 /**
+ * La anotación se creó, pero la subida de sus adjuntos falló.
+ * Quien la reciba debe seguir trabajando sobre `annotationId` para no crear un duplicado.
+ */
+export class AttachmentUploadError extends Error {
+  constructor(annotationId, cause) {
+    super(`La anotación se guardó, pero no se pudieron subir los adjuntos: ${cause.message}`, { cause });
+    this.annotationId = annotationId;
+  }
+}
+
+/**
  * Estado de las anotaciones de la escena activa.
  * Es el único punto de verdad del cliente: la interfaz de gestión y el visor
  * no se conocen entre sí, ambos leen de aquí y reaccionan a sus eventos.
@@ -48,22 +59,36 @@ export class AnnotationStore extends EventTarget {
   async create({ name, description, position, camera }, files = []) {
     const created = await this.#api.create({ sceneId: this.#sceneId, name, description, position, camera });
     this.#put(created, 'added');
-    if (files.length > 0) await this.#uploadAndRefresh(created.id, files);
+    if (files.length === 0) return created;
+    try {
+      await this.#uploadAndRefresh(created.id, files);
+    } catch (error) {
+      await this.#refreshQuietly(created.id);
+      throw new AttachmentUploadError(created.id, error);
+    }
     return this.find(created.id);
   }
 
   /**
    * Aplica cambios de campos y de adjuntos en un solo paso para la interfaz.
+   * Son varias peticiones: si una falla, el store se vuelve a leer del servidor
+   * antes de propagar el error, para que la interfaz no trabaje con datos viejos
+   * (p. ej. reintentar el borrado de un adjunto que ya no existe).
    * Lanza ApiError con isConflict si otro cliente editó la anotación antes.
    */
   async update(id, changes, { filesToAdd = [], attachmentIdsToRemove = [] } = {}) {
     const current = this.#requireAnnotation(id);
-    if (Object.keys(changes).length > 0) {
-      this.#put(await this.#api.update(id, current.version, changes), 'updated');
-    }
-    await Promise.all(attachmentIdsToRemove.map((attachmentId) => this.#api.removeAttachment(attachmentId)));
-    if (filesToAdd.length > 0 || attachmentIdsToRemove.length > 0) {
-      await this.#uploadAndRefresh(id, filesToAdd);
+    try {
+      if (Object.keys(changes).length > 0) {
+        this.#put(await this.#api.update(id, current.version, changes), 'updated');
+      }
+      await Promise.all(attachmentIdsToRemove.map((attachmentId) => this.#api.removeAttachment(attachmentId)));
+      if (filesToAdd.length > 0 || attachmentIdsToRemove.length > 0) {
+        await this.#uploadAndRefresh(id, filesToAdd);
+      }
+    } catch (error) {
+      await this.#refreshQuietly(id);
+      throw error;
     }
     return this.find(id);
   }
@@ -85,6 +110,10 @@ export class AnnotationStore extends EventTarget {
     if (this.#selectedId === id) return;
     this.#selectedId = id;
     this.#emit('selected', { id });
+  }
+
+  async #refreshQuietly(id) {
+    await this.refresh(id).catch(() => {}); // si tampoco se puede leer, el error original es el relevante
   }
 
   async #uploadAndRefresh(id, files) {

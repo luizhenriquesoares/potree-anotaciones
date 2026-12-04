@@ -1,4 +1,5 @@
 import express from 'express';
+import { DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '../domain/annotation-validator.js';
 import { createAnnotationsRouter } from './annotations-router.js';
 import { createAttachmentsRouter } from './attachments-router.js';
 import { createErrorHandler } from './error-handler.js';
@@ -15,7 +16,15 @@ export function createApp({ annotationService, attachmentService, config, logger
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
 
-  app.get('/api/config', (req, res) => res.json({ scenes: config.scenes }));
+  app.get('/api/config', (req, res) => res.json({
+    scenes: config.scenes,
+    limits: {
+      nameMaxLength: NAME_MAX_LENGTH,
+      descriptionMaxLength: DESCRIPTION_MAX_LENGTH,
+      maxFileSizeBytes: config.uploads.maxFileSizeBytes,
+      maxFilesPerRequest: config.uploads.maxFilesPerRequest,
+    },
+  }));
   app.use('/api/annotations', createAnnotationsRouter({
     annotationService,
     attachmentService,
