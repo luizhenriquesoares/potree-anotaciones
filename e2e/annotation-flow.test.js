@@ -74,7 +74,7 @@ describe('flujo completo en el navegador', () => {
       await page.setInputFiles('[data-testid=attachment-input]', [fixtures.image, fixtures.document]);
       await page.getByRole('button', { name: 'Crear anotación' }).click();
 
-      await page.waitForSelector('.annotation-item');
+      await page.waitForSelector('.annotation-row');
       assert.deepEqual(await page.locator('.item-name').allTextContents(), ['Cabeza <b>del</b> león']);
       assert.equal(await label3d('Cabeza').textContent(), 'Cabeza <b>del</b> león', 'el título se muestra como texto, no como HTML');
       assert.equal(await page.locator('.annotation-label b').count(), 0);
@@ -82,8 +82,8 @@ describe('flujo completo en el navegador', () => {
 
     await t.test('persiste tras recargar y muestra la imagen adjunta', async () => {
       await openViewer();
-      await page.waitForSelector('.annotation-item');
-      await page.locator('.annotation-item').getByRole('button', { name: 'Editar' }).click();
+      await page.waitForSelector('.annotation-row');
+      await page.locator('.annotation-row').getByRole('button', { name: 'Editar' }).click();
       assert.equal(await page.locator('.thumbnail img').count(), 1);
       assert.equal(await page.locator('.file-list a').textContent(), 'informe.txt');
 
@@ -100,7 +100,7 @@ describe('flujo completo en el navegador', () => {
     });
 
     await t.test('elimina la anotación de la lista y de la escena', async () => {
-      await page.locator('.annotation-item').getByRole('button', { name: 'Eliminar' }).click();
+      await page.locator('.annotation-row').getByRole('button', { name: 'Eliminar' }).click();
       await page.click('[data-testid=confirm-accept]');
       await page.waitForSelector('.annotation-list .empty');
       assert.equal(await label3d('Cabeza').count(), 0);

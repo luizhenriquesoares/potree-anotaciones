@@ -64,7 +64,7 @@ export class AnnotationListView {
     const files = annotation.attachments.length - images;
     const isSelected = annotation.id === this.#selectedId;
     return h('li', {
-      class: `annotation-item${isSelected ? ' is-selected' : ''}`,
+      class: `annotation-row${isSelected ? ' is-selected' : ''}`,
       dataset: { id: annotation.id },
       onClick: () => this.#actions.onSelect(annotation.id),
     },

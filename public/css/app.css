@@ -66,13 +66,13 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 
 .search { margin-bottom: 12px; }
 .annotation-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.annotation-item {
+.annotation-row {
   display: flex; gap: 8px; justify-content: space-between; align-items: flex-start;
   padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border);
   border-radius: var(--radius); cursor: pointer;
 }
-.annotation-item:hover { border-color: var(--muted); }
-.annotation-item.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.annotation-row:hover { border-color: var(--muted); }
+.annotation-row.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .item-main { min-width: 0; }
 .item-name { display: block; overflow-wrap: anywhere; }
 .item-description {
@@ -136,7 +136,8 @@ dialog::backdrop { background: rgb(0 0 0 / 70%); }
 .toast-success { border-left-color: var(--success); }
 .toast-error { border-left-color: var(--danger); }
 
-/* Etiquetas 3D de Potree: solo estilos, sin tocar su código. */
+/* Etiquetas 3D de Potree: solo estilos, sin tocar su código.
+   Ojo: potree.css ya define clases como .annotation-item; las clases propias no deben coincidir. */
 .annotation-draft .annotation-titlebar { background: var(--accent) !important; }
 .annotation-label { white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: bottom; }
 .annotation-description-content { white-space: pre-line; }
