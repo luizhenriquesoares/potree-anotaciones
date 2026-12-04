@@ -41,25 +41,7 @@ npm run test:e2e                 # escenario completo en un navegador real
 
 ## Arquitectura
 
-```mermaid
-flowchart LR
-  subgraph Navegador
-    UI["ui/<br/>panel de gestión"] -->|operaciones| Store["core/AnnotationStore<br/>estado + eventos"]
-    Store -->|eventos| Sync["core/viewer-sync"]
-    Sync --> Layer["viewer/<br/>adaptadores de Potree"]
-    Layer -->|clic en etiqueta| Store
-    UI -->|viewerPort| Layer
-    Layer --> Potree[("Potree 1.8.2<br/>API pública")]
-    Store --> Api["core/AnnotationApi"]
-  end
-  Api -->|REST + multipart| HTTP
-  subgraph "Servidor Node.js"
-    HTTP["http/<br/>Express"] --> Services["application/<br/>servicios"]
-    Services --> Domain["domain/<br/>validación, errores"]
-    Services --> Repo["infrastructure/<br/>SQLite"]
-    Services --> Files["infrastructure/<br/>ficheros en disco"]
-  end
-```
+![Arquitectura: navegador (panel, store, adaptadores de Potree) y servidor Node.js por capas](docs/img/arquitectura.svg)
 
 - **El panel no conoce Potree.** Trabaja con el store y con un puerto mínimo del visor (`pickPoint`, `getCurrentView`, `showDraft`, `clearDraft`).
 - **El visor no conoce el panel.** Escucha los eventos del store; los clics en las etiquetas 3D seleccionan en el store.

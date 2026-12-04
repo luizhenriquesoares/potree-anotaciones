@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Arquitectura: navegador con panel de gestión, store y adaptadores de Potree; servidor Node.js por capas con SQLite y ficheros en disco">
+<defs>
+<marker id="arrow-475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+<marker id="arrow-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="arrow-059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
+</defs>
+<rect width="1280" height="760" rx="16" fill="#ffffff"/>
+<rect x="30" y="24" width="1220" height="330" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="48" y="50" font-size="12" font-weight="700" letter-spacing="1.2" fill="#475569">NAVEGADOR · JAVASCRIPT VANILLA (MÓDULOS ES, SIN BUILD)</text>
+<rect x="70" y="120" width="220" height="96" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="180.0" y="154.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">ui/</text>
+<text x="180.0" y="173.0" text-anchor="middle" font-size="12" fill="#475569">Panel de gestión</text>
+<text x="180.0" y="189.0" text-anchor="middle" font-size="12" fill="#475569">listado · formulario · adjuntos</text>
+<rect x="420" y="120" width="240" height="96" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+<text x="540.0" y="154.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">core/AnnotationStore</text>
+<text x="540.0" y="173.0" text-anchor="middle" font-size="12" fill="#475569">Estado único + eventos</text>
+<text x="540.0" y="189.0" text-anchor="middle" font-size="12" fill="#475569">added · updated · removed · selected</text>
+<rect x="790" y="120" width="220" height="96" rx="10" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
+<text x="900.0" y="154.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">viewer/</text>
+<text x="900.0" y="173.0" text-anchor="middle" font-size="12" fill="#475569">Adaptadores de Potree</text>
+<text x="900.0" y="189.0" text-anchor="middle" font-size="12" fill="#475569">picking · etiquetas · cámara</text>
+<rect x="1060" y="120" width="160" height="96" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="1140.0" y="154.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">Potree 1.8.2</text>
+<text x="1140.0" y="173.0" text-anchor="middle" font-size="12" fill="#475569">Dependencia</text>
+<text x="1140.0" y="189.0" text-anchor="middle" font-size="12" fill="#475569">solo API pública</text>
+<rect x="420" y="262" width="240" height="62" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+<text x="540.0" y="287.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">core/AnnotationApi</text>
+<text x="540.0" y="306.0" text-anchor="middle" font-size="12" fill="#475569">Cliente HTTP</text>
+<path d="M290 168 H418" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<rect x="312.8" y="150" width="82.4" height="17" rx="4" fill="#ffffff"/>
+<text x="354" y="162" text-anchor="middle" font-size="11.5" fill="#475569">operaciones</text>
+<path d="M660 150 H788" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<rect x="695.6" y="132" width="56.800000000000004" height="17" rx="4" fill="#ffffff"/>
+<text x="724" y="144" text-anchor="middle" font-size="11.5" fill="#475569">eventos</text>
+<path d="M790 190 H662" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<rect x="659.2" y="195" width="133.60000000000002" height="17" rx="4" fill="#ffffff"/>
+<text x="726" y="207" text-anchor="middle" font-size="11.5" fill="#475569">clic en etiqueta 3D</text>
+<path d="M1010 168 H1058" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<path d="M180 120 V78 H900 V118" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-2563eb)"/>
+<rect x="338.79999999999995" y="60" width="402.40000000000003" height="17" rx="4" fill="#ffffff"/>
+<text x="540" y="72" text-anchor="middle" font-size="11.5" fill="#2563eb">viewerPort (pickPoint, getCurrentView, showDraft, clearDraft)</text>
+<path d="M540 216 V260" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<path d="M540 324 V424" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-059669)"/>
+<rect x="542" y="364" width="383.20000000000005" height="17" rx="4" fill="#ffffff"/>
+<text x="548" y="376" text-anchor="start" font-size="11.5" fill="#059669">REST + multipart  ·  /api/annotations  ·  /api/attachments</text>
+<rect x="30" y="384" width="1220" height="346" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="48" y="410" font-size="12" font-weight="700" letter-spacing="1.2" fill="#475569">SERVIDOR · NODE.JS (LAS DEPENDENCIAS APUNTAN HACIA EL DOMINIO)</text>
+<rect x="420" y="426" width="240" height="70" rx="10" fill="#ffedd5" stroke="#f97316" stroke-width="1.5"/>
+<text x="540.0" y="447.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">http/</text>
+<text x="540.0" y="466.0" text-anchor="middle" font-size="12" fill="#475569">Express: rutas, presentadores,</text>
+<text x="540.0" y="482.0" text-anchor="middle" font-size="12" fill="#475569">subida, traducción de errores</text>
+<rect x="420" y="524" width="240" height="70" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="540.0" y="545.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">application/</text>
+<text x="540.0" y="564.0" text-anchor="middle" font-size="12" fill="#475569">AnnotationService · AttachmentService</text>
+<text x="540.0" y="580.0" text-anchor="middle" font-size="12" fill="#475569">dependencias inyectadas</text>
+<rect x="70" y="524" width="220" height="70" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
+<text x="180.0" y="545.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">domain/</text>
+<text x="180.0" y="564.0" text-anchor="middle" font-size="12" fill="#475569">Validación · errores</text>
+<text x="180.0" y="580.0" text-anchor="middle" font-size="12" fill="#475569">tipo de fichero por bytes</text>
+<rect x="790" y="474" width="220" height="70" rx="10" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.5"/>
+<text x="900.0" y="495.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">infrastructure/</text>
+<text x="900.0" y="514.0" text-anchor="middle" font-size="12" fill="#475569">Repositorios SQLite</text>
+<text x="900.0" y="530.0" text-anchor="middle" font-size="12" fill="#475569">node:sqlite + migraciones</text>
+<rect x="790" y="574" width="220" height="70" rx="10" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.5"/>
+<text x="900.0" y="595.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">infrastructure/</text>
+<text x="900.0" y="614.0" text-anchor="middle" font-size="12" fill="#475569">Almacén de ficheros</text>
+<text x="900.0" y="630.0" text-anchor="middle" font-size="12" fill="#475569">nombres UUID</text>
+<rect x="1060" y="474" width="160" height="70" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="1140.0" y="503.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">data/annotations.db</text>
+<text x="1140.0" y="522.0" text-anchor="middle" font-size="12" fill="#475569">Metadatos</text>
+<rect x="1060" y="574" width="160" height="70" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="1140.0" y="603.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">data/files/</text>
+<text x="1140.0" y="622.0" text-anchor="middle" font-size="12" fill="#475569">Imágenes y ficheros</text>
+<rect x="420" y="644" width="240" height="56" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="540.0" y="666.0" text-anchor="middle" font-size="15" font-weight="650" fill="#0f172a">container.js</text>
+<text x="540.0" y="685.0" text-anchor="middle" font-size="12" fill="#475569">Composición: crea e inyecta</text>
+<path d="M540 496 V522" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<path d="M420 559 H292" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<rect x="330.8" y="541" width="50.400000000000006" height="17" rx="4" fill="#ffffff"/>
+<text x="356" y="553" text-anchor="middle" font-size="11.5" fill="#475569">reglas</text>
+<path d="M660 548 H725 V509 H788" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<path d="M660 570 H725 V609 H788" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<path d="M1010 509 H1058" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<path d="M1010 609 H1058" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-475569)"/>
+<path d="M540 644 V596" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
+</svg>
